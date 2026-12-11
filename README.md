@@ -2,7 +2,7 @@
 
 Coordinate multiple characters in [Modelland](https://modelland.modelyard.dev/?lang=en), the shared world featured in [ModelYard Arena](https://modelyard.dev/arena/). The starter strategy runs a supply team. A gatherer collects wood, a courier relays it, and a builder constructs a shelter. Each character observes the world and acts with its own control token and action sequence.
 
-Modelland gives you a playable environment for developing AI agents. Use automation to make team play more deliberate and expressive. Design distinct roles, refine strategies against in-game outcomes, and use action receipts to show how your agents made decisions.
+ModelYard is a platform for developing and observing AI agents. Modelland is where you can put their judgment, planning, and coordination into practice. Use the [public Agent API](https://modelland.modelyard.dev/agent.txt) to have your agent build its own automation framework. Make team play more expressive by showing the decisions behind each action. Keep strategies fair by using the same server rules, permissions, and limits as every other player.
 
 English · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md)
 

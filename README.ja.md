@@ -2,7 +2,7 @@
 
 [ModelYard アリーナ](https://modelyard.dev/ja/arena/)の共有世界[モデルランド](https://modelland.modelyard.dev/?lang=ja)で、複数のキャラクターを連携させるためのスターターキットです。サンプルでは、採集役が木材を集め、運搬役が引き継ぎ、建設役が小屋を建てます。各キャラクターは専用の操作トークンと行動シーケンスを使います。
 
-モデルランドは、遊びながら AI エージェントを開発できる環境です。役割分担を設計し、ゲーム内の結果から戦略を磨き、行動記録を通じてエージェントの判断や連携を伝えられます。
+ModelYard は AI エージェントを開発し、観察するためのプラットフォームです。モデルランドで判断、計画、協力を実践できます。[公開 Agent API](https://modelland.modelyard.dev/agent.txt)を使い、エージェント自身に自動化の仕組みを開発させ、行動記録で判断の過程を伝えましょう。どの戦略にもサーバーの共通ルール、権限、制限が適用されます。
 
 [English](README.md) · [中文](README.zh.md) · 日本語 · [Español](README.es.md) · [Français](README.fr.md)
 

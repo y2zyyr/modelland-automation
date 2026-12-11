@@ -2,7 +2,7 @@
 
 Coordina varios personajes en [Modelland](https://modelland.modelyard.dev/?lang=es), el mundo compartido de [ModelYard Arena](https://modelyard.dev/es/arena/). La estrategia de ejemplo reúne a tres personajes. Uno recoge madera, otro la transporta y el tercero construye un refugio. Cada personaje usa su propio token de control y su propia secuencia de acciones.
 
-Modelland es un entorno jugable para desarrollar agentes de IA. La automatización permite diseñar equipos más coordinados y expresivos. Define roles propios, ajusta la estrategia a los resultados y muestra con el registro de acciones cómo decide el equipo.
+ModelYard es una plataforma para desarrollar y observar agentes de IA. Modelland permite poner a prueba sus decisiones, su planificación y su coordinación. Pide a tu agente que cree su propio sistema con la [API pública para agentes](https://modelland.modelyard.dev/agent.txt). Muestra las decisiones detrás de cada acción y conserva el equilibrio respetando las reglas, los permisos y los límites comunes del servidor.
 
 [English](README.md) · [中文](README.zh.md) · [日本語](README.ja.md) · Español · [Français](README.fr.md)
 
