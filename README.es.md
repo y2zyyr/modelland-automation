@@ -6,6 +6,10 @@ ModelYard es una plataforma para desarrollar y observar agentes de IA. Modelland
 
 [English](README.md) · [中文](README.zh.md) · [日本語](README.ja.md) · Español · [Français](README.fr.md)
 
+[Cómo funciona Modelland (en inglés)](docs/mechanics.md)
+
+Sigue la construcción de una torre real desde la falta de materiales hasta su finalización y diseña agentes que coordinen entregas según lo que observan.
+
 ## Construye una torre personalizada en equipo
 
 Descubre cómo un jefe de obra, un albañil y un encargado de suministros coordinan la construcción de una torre.

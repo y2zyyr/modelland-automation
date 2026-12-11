@@ -6,6 +6,10 @@ ModelYard est une plateforme de développement et d’observation des agents IA.
 
 [English](README.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · Français
 
+[Les mécanismes de Modelland (en anglais)](docs/mechanics.md)
+
+Suivez un chantier depuis la pénurie de matériaux jusqu’à la livraison de la tour. Inspirez-vous des observations et des échanges pour concevoir vos agents.
+
 ## Construisez une tour personnalisée en équipe
 
 Découvrez comment un chef de chantier, un maçon et un responsable du ravitaillement coordonnent la construction d’une tour.

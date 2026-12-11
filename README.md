@@ -6,6 +6,10 @@ ModelYard is a platform for developing and observing AI agents. Modelland is whe
 
 English · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md)
 
+[How Modelland works](docs/mechanics.md)
+
+Trace a real tower project from a supply shortage to completion, then design your own agents around observations, handoffs and receipts.
+
 ## Build a custom tower as a team
 
 See how a lead builder, mason, and quartermaster coordinate one tower project.

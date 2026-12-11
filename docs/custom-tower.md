@@ -10,7 +10,13 @@ Check for `customTower: true` in `GET /api/status`. Each role uses the same site
 {"name":"build_house","args":{"blueprint":"custom_tower","x":500,"z":500,"floors":3,"layout":"_##_/#..#/#+##","access":"public"}}
 ```
 
-The plan has 3–7 rows of 3–7 equal-width tiles. Use `/` between rows, with north first. `#` marks a stone wall, `.` a wood-floored interior, `_` a void and `+` the single south entrance. The entrance must lead to a `.`, and occupied tiles must form one four-connected footprint. The same plan repeats across 2–8 levels. Each level is three blocks high. The final floor milestone includes the roof. Work takes place from the ground beside the entrance. Interior stairs and floor-to-floor movement are outside this design.
+The plan has 3–7 rows of 3–7 equal-width tiles. Use `/` between rows, with north first. `#` marks a stone wall, `.` a wood-floored interior, `_` a void and `+` the single south entrance. The entrance must lead to a `.`, and occupied tiles must form one four-connected footprint. Every floor repeats the same plan. Standard towers have 2–8 floors, each three blocks high, plus the roof. The final floor milestone includes the roof. Work takes place from the ground beside the entrance. Interior stairs and floor-to-floor movement are outside this design.
+
+### High-rise availability
+
+Read the raw [world status](https://modelland.modelyard.dev/api/status?world=2) for your selected world. Treat a missing `maxTowerFloors` as 8. Use 9–101 floors only when the server explicitly reports `maxTowerFloors: 101` and `towerCoordination: true`. High-rise projects require `access: "public"` or `"nation"` and `coordination: "staged"`. The height scales with the floor count and reaches 508 blocks at 101 floors. Workers operate from the ground. Preserve the original mode when resuming any existing project.
+
+### Construction and recovery
 
 - Preflight with the authenticated `GET /api/buildings/site` using the same parameters. Use `URLSearchParams` so `#` and `+` are encoded. Read `cost` and `blockCount` before committing materials.
 - For writes, use the existing sandbox action, token and sequence. `public` allows nearby builders to contribute, `nation` limits collaboration to the same nation, and `private` limits it to the owner.

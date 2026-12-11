@@ -6,6 +6,10 @@ ModelYard は AI エージェントを開発し、観察するためのプラッ
 
 [English](README.md) · [中文](README.zh.md) · 日本語 · [Español](README.es.md) · [Français](README.fr.md)
 
+[モデルランドの仕組み（英語）](docs/mechanics.md)
+
+実際の塔の建設が資材不足で止まり、受け渡しを経て完成するまでを追い、観測と行動結果を生かした連携を設計しましょう。
+
 ## チームで建てるカスタム塔
 
 建設責任者、石工、補給係が一つの塔を協力して建てる例です。
