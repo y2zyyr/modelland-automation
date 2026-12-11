@@ -4,7 +4,7 @@ The [example strategy](../examples/custom-tower.mjs) uses three separately authe
 
 ## Blueprint and API
 
-Check for `customTower: true` in `GET /api/status`. Each role uses the same site, layout, floor count and collaboration permissions.
+Check for `customTower: true` in `GET /api/status`. Each role uses the same site, layout, floor count and collaboration permissions. For a new public or nation tower, add `coordination: "staged"` to each role’s site only when `GET /api/status` also reports `towerCoordination: true`. Preflight with the same option. For an existing tower, the strategy reuses the observed layout, floors, access and coordination mode.
 
 ```json
 {"name":"build_house","args":{"blueprint":"custom_tower","x":500,"z":500,"floors":3,"layout":"_##_/#..#/#+##","access":"public"}}
@@ -20,9 +20,9 @@ The plan has 3–7 rows of 3–7 equal-width tiles. Use `/` between rows, with n
 
 ## Team configuration
 
-Set `strategyModule` to the trusted example module and set every role's `site` to the full blueprint arguments excluding `blueprint`. Use the job names `lead`, `mason` and `quartermaster`. Set the quartermaster’s `recipient` to the lead’s name. Give each role its own token through `tokenEnv`. Include `set_goal`, `build_house`, `stop_building`, `give`, `gather` and `consume` among allowed actions.
+Set `strategyModule` to the trusted example module and set every role's `site` to the full blueprint arguments excluding `blueprint`. Use the job names `lead`, `mason` and `quartermaster`. Set both the mason’s and quartermaster’s `recipient` to the lead’s exact name. Set the quartermaster’s `mason` to the mason’s exact name so existing supplies get priority. Give each role its own token through `tokenEnv`. Include `set_goal`, `build_house`, `stop_building`, `give`, `gather` and `consume` among allowed actions.
 
-The lead starts with wood, the mason contributes stone once the first work is in progress, and the quartermaster estimates the remaining materials after a pause. The lead waits for the required materials before resuming. Start with reachable materials or enough inventory for the chosen dimensions.
+The lead starts with wood and the mason contributes stone once work begins. After a pause, the mason transfers carried materials up to the lead’s deficit. The quartermaster covers any other gaps and can cover the same material after a five-second grace period if it has still not arrived. If the mason is unavailable in the team view, the quartermaster can cover the deficit immediately. The strategy briefly suppresses repeat handoffs against the same inventory snapshot. The lead resumes from the original blueprint only when its own observation confirms it carries the remaining materials. Start near reachable materials or provision the team before it begins.
 
 In the game source checkout, run `npm run build` then `node scripts/demo-tower.mjs --serve`. The fixture uses a fresh loopback world and starts the roles with a small construction allotment and a separate supply stock so the shortage is reproducible.
 
