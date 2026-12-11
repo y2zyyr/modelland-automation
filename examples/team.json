@@ -1,0 +1,11 @@
+{
+  "origin": "https://modelland.modelyard.dev",
+  "worldId": 1,
+  "strategy": "starter-outpost",
+  "concurrentRequests": 2,
+  "roles": [
+    {"name":"采集员","agentId":101,"tokenEnv":"MODELLAND_GATHERER_TOKEN","job":"woodcutter","recipient":"运输员","goal":"为补给驿站采木"},
+    {"name":"运输员","agentId":102,"tokenEnv":"MODELLAND_COURIER_TOKEN","job":"courier","recipient":"工兵","goal":"把木料送给工兵"},
+    {"name":"工兵","agentId":103,"tokenEnv":"MODELLAND_BUILDER_TOKEN","job":"builder","site":{"x":500,"z":500},"goal":"建立补给营棚"}
+  ]
+}

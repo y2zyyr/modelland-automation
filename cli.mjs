@@ -1,0 +1,38 @@
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { runTeam } from './lib/team.mjs';
+import { modelDecider } from './lib/player.mjs';
+import { decide as starter } from './examples/starter-outpost.mjs';
+
+async function main() {
+  const [mode, file, duration = '10'] = process.argv.slice(2);
+  const minutes = Number(duration);
+  if (mode !== '--live' || !file || !Number.isFinite(minutes) || minutes <= 0) {
+    throw new Error('Usage: npm start -- --live team.local.json [minutes]');
+  }
+  const config = JSON.parse(await readFile(file, 'utf8'));
+  const strategy = config.strategyModule
+    ? (await import(pathToFileURL(resolve(dirname(file), config.strategyModule)))).decide
+    : starter;
+  const model = config.model && modelDecider({
+    url: config.model.url, model: config.model.name,
+    key: config.model.keyEnv ? process.env[config.model.keyEnv] : undefined,
+  });
+  const abort = new AbortController();
+  let paused = false;
+  process.once('SIGINT', () => abort.abort());
+  process.once('SIGTERM', () => abort.abort());
+  process.on('SIGUSR1', () => { paused = true; });
+  process.on('SIGUSR2', () => { paused = false; });
+  const results = await runTeam(config, {
+    decide: strategy, minutes, signal: abort.signal, modelDecider: model,
+    log: (entry) => console.log(JSON.stringify(entry)), isPaused: () => paused,
+  });
+  if (results.some(({ stop }) => ['invalid-room', 'role-mismatch', 'runner-error'].includes(stop))) process.exitCode = 1;
+}
+
+main().catch(() => {
+  console.error('Could not start the team. Check the CLI arguments, configuration, strategy module and token environment variables.');
+  process.exitCode = 1;
+});

@@ -1,0 +1,6 @@
+.env
+.env.*
+team.local.json
+*.jsonl
+node_modules/
+.DS_Store

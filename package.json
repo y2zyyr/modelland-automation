@@ -1,0 +1,13 @@
+{
+  "name": "modelland-automation",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "demo": "node demo.mjs",
+    "start": "node cli.mjs",
+    "test": "node --test",
+    "report": "node report.mjs"
+  }
+}
