@@ -55,9 +55,11 @@ test('quartermaster covers an offline mason or takes over after a short wait', (
 });
 
 test('same inventory snapshot does not trigger repeated or overlapping handoffs', () => {
-  const { choose, lead, mason } = scenario(4);
+  const { choose, lead, mason, tower } = scenario(4);
   assert.ok(choose('quartermaster', { stone: 18 }).deferMs);
   assert.equal(choose('mason', mason.inventory, { now: 14500 }).action.name, 'give');
+  const stale = { ...tower, status: 'building', placed: 41 };
+  assert.ok(choose('quartermaster', { stone: 18 }, { now: 14550, buildings: [stale] }).deferMs);
   assert.ok(choose('mason', mason.inventory, { now: 14600 }).deferMs);
   assert.ok(choose('quartermaster', { stone: 18 }, { now: 15001 }).deferMs);
   lead.inventory.stone = 12;

@@ -7,12 +7,14 @@ const pausedProjects = new Map();
 
 function pausedProject(role, tower, now) {
   const key = JSON.stringify([role.recipient, role.site.x, role.site.z]);
+  const prior = pausedProjects.get(key);
   if (tower?.status !== 'paused') {
-    pausedProjects.delete(key);
+    if (prior && tower?.id === prior.id && (tower.status === 'complete' || tower.placed > prior.placed)) {
+      pausedProjects.delete(key);
+    }
     return null;
   }
-  const prior = pausedProjects.get(key);
-  if (prior && prior.id === tower.id && prior.placed === tower.placed) return prior;
+  if (prior && prior.id === tower.id && prior.placed >= tower.placed) return prior;
   const current = { id: tower.id, placed: tower.placed, since: now, handoffs: new Map() };
   pausedProjects.set(key, current);
   return current;
