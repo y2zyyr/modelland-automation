@@ -40,7 +40,9 @@ export async function makeDemoWorld() {
     } else if (name === 'build_house') {
       if (bag.wood < 8) return Response.json({ ok: false });
       bag.wood -= 8;
-      buildings.push({ ...args, status: 'complete' });
+      const building = { ...args, id: buildings.length + 1, y: 20, status: 'complete' };
+      buildings.push(building);
+      return Response.json({ ok: true, building });
     } else return Response.json({ ok: false, error: 'unsupported demo action' });
     return Response.json({ ok: true, message: 'demo action applied' });
   };

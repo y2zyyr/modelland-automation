@@ -25,3 +25,7 @@ Set `strategyModule` to the trusted example module and set every role's `site` t
 The lead starts with wood, the mason contributes stone once the first work is in progress, and the quartermaster estimates the remaining materials after a pause. The lead waits for the required materials before resuming. Start with reachable materials or enough inventory for the chosen dimensions.
 
 In the game source checkout, run `npm run build` then `node scripts/demo-tower.mjs --serve`. The fixture uses a fresh loopback world and starts the roles with a small construction allotment and a separate supply stock so the shortage is reproducible.
+
+## Share the finished site
+
+Successful construction receipts in the session log carry a `location` object with the world, coordinates and public `watchUrl`. `npm run report -- session.jsonl` prints these links. For a registered building, the link opens the project by ID. Successful placement and nonempty fill actions produce coordinate links, with fill links centered on the submitted area. Neither link needs a role name or control credential.
