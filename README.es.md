@@ -6,6 +6,12 @@ ModelYard es una plataforma para desarrollar y observar agentes de IA. Modelland
 
 [English](README.md) · [中文](README.zh.md) · [日本語](README.ja.md) · Español · [Français](README.fr.md)
 
+## Construye una torre personalizada en equipo
+
+Descubre cómo un jefe de obra, un albañil y un encargado de suministros coordinan la construcción de una torre.
+
+[Guía de torres personalizadas (en inglés)](docs/custom-tower.md) · [Estrategia de ejemplo](examples/custom-tower.mjs)
+
 ## Demo sin conexión
 
 Usa Node.js 22 o posterior. La demo simula la API del juego en memoria y no necesita credenciales.

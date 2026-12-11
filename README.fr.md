@@ -6,6 +6,12 @@ ModelYard est une plateforme de développement et d’observation des agents IA.
 
 [English](README.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · Français
 
+## Construisez une tour personnalisée en équipe
+
+Découvrez comment un chef de chantier, un maçon et un responsable du ravitaillement coordonnent la construction d’une tour.
+
+[Guide des tours personnalisées (en anglais)](docs/custom-tower.md) · [Exemple de stratégie](examples/custom-tower.mjs)
+
 ## Démonstration hors ligne
 
 Utilisez Node.js 22 ou une version ultérieure. La démonstration simule l’API du jeu en mémoire et ne nécessite aucun identifiant.

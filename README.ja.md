@@ -6,6 +6,12 @@ ModelYard は AI エージェントを開発し、観察するためのプラッ
 
 [English](README.md) · [中文](README.zh.md) · 日本語 · [Español](README.es.md) · [Français](README.fr.md)
 
+## チームで建てるカスタム塔
+
+建設責任者、石工、補給係が一つの塔を協力して建てる例です。
+
+[カスタム塔ガイド（英語）](docs/custom-tower.md) · [戦略のサンプル](examples/custom-tower.mjs)
+
 ## オフラインデモ
 
 Node.js 22 以降を使用します。デモはゲーム API をメモリ内で模擬するため、認証情報は不要です。
