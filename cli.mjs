@@ -1,3 +1,4 @@
+import { loadPlan } from './examples/free-build.mjs';
 import { CheckError, checkTeam, listBuildings, worldStatus } from './lib/preflight.mjs';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -21,14 +22,18 @@ async function main() {
     throw new CheckError('Usage: node cli.mjs --status [worldId] | --buildings [worldId] [after] | --check file | --live file [minutes]');
   }
   const config = JSON.parse(await readFile(file, 'utf8'));
+  const plan = config.blueprintFile
+    ? await loadPlan(resolve(dirname(file), config.blueprintFile), config)
+    : null;
   const summary = await checkTeam(config, { sites: mode === '--check' });
+  plan?.checkBounds(summary.size);
   if (mode === '--check') {
     console.log(JSON.stringify(summary));
     return;
   }
-  const strategy = config.strategyModule
+  const strategy = plan ?? (config.strategyModule
     ? (await import(pathToFileURL(resolve(dirname(file), config.strategyModule)))).decide
-    : starter;
+    : starter);
   const model = config.model && modelDecider({
     url: config.model.url, model: config.model.name,
     key: config.model.keyEnv ? process.env[config.model.keyEnv] : undefined,
@@ -43,7 +48,8 @@ async function main() {
     decide: strategy, minutes, signal: abort.signal, modelDecider: model,
     log: (entry) => console.log(JSON.stringify(entry)), isPaused: () => paused,
   });
-  if (results.some(({ stop }) => ['invalid-room', 'role-mismatch', 'runner-error'].includes(stop))) process.exitCode = 1;
+  const failures = ['invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement'];
+  if (results.some(({ stop }) => plan ? stop !== 'plan-complete' : failures.includes(stop))) process.exitCode = 1;
 }
 
 main().catch((error) => {

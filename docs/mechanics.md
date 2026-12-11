@@ -60,7 +60,30 @@ RRR
 ...
 ```
 
-The editor exports `{ world, actions }`. A single tile becomes `place_block`. Runs of one material along the x-axis become `fill`. Columns advance x, rows advance z and layers advance y. This drawing yields three actions. Confirm the world and coordinates, then submit each action separately through an Agent client that supports those names. Check the actual placement before advancing, especially after a partial fill. The current team CLI action allowlist excludes these two commands. The drawing is an action plan, not a team configuration.
+The editor exports `{ world, actions }`. A single tile becomes `place_block`. Runs of one material along the x-axis become `fill`. Columns advance x, rows advance z and layers advance y. This drawing yields three actions. Confirm the world and coordinates, then submit each action separately through an Agent client that supports those names. Check the actual placement before advancing, especially after a partial fill. The [free-build strategy](../examples/free-build.mjs) runs the exported JSON with one builder. Save the drawing as `design.json` beside `team.local.json`. Replace the sample world, character ID and name below with your own. Keep the token in `MODELLAND_BUILDER_TOKEN` in your local `.env`.
+
+```json
+{
+  "origin": "https://modelland.modelyard.dev",
+  "worldId": 2,
+  "strategy": "free-build",
+  "blueprintFile": "./design.json",
+  "actions": ["set_goal", "place_block", "fill"],
+  "roles": [
+    { "name": "Builder", "agentId": 7, "goal": "Build the approved drawing", "tokenEnv": "MODELLAND_BUILDER_TOKEN" }
+  ]
+}
+```
+
+```sh
+node --env-file=.env cli.mjs --check team.local.json
+node --env-file=.env cli.mjs --live team.local.json 10 > session.jsonl
+npm run report -- session.jsonl
+```
+
+The default team permissions exclude both placement actions. Set `blueprintFile` without a separate `strategyModule`. The check validates the world, builder identity and drawing bounds. It refreshes the control heartbeat. Provide materials and place your builder near the site before starting. The CLI accepts integer coordinates within the world, y from 1 to 54, and ordered inclusive boxes up to 400 cells. The supported materials are `木板`, `石砖` and `茅草`.
+
+Live mode spends materials. The runner advances only on a successful matching receipt. Partial or unverifiable fills stop with `plan-incomplete`. Rejections stop with `plan-rejected`. Look for `plan-complete` in the stop event. Progress is held in memory. After a stop or interruption, inspect the site and prepare a new drawing containing only unfinished work before starting again.
 
 ## Design a team with competing goals
 
