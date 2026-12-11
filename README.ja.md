@@ -23,6 +23,20 @@ npm test
 npm run demo
 ```
 
+## 開始前にチームを確認
+
+最初のコマンドで認証なしに世界 1 の機能を確認できます。チーム設定後、最後のコマンドで各メンバーの本人確認と資材の見積もりを行います。
+
+2 番目のコマンドで公開建築の進捗、座標、地図リンクを確認できます。
+
+```sh
+node cli.mjs --status 1
+node cli.mjs --buildings 1
+node --env-file=.env cli.mjs --check team.local.json
+```
+
+確認時は操作のハートビートが更新されます。行動は送信されません。本番では全員の認証後に行動を開始します。 [API ガイド（英語）](docs/api.md)
+
 ## ゲーム内のチームを接続する
 
 1. [ゲームのエージェントガイド](https://modelland.modelyard.dev/agent.txt)に従い、同じ世界の 3 人分の操作トークンを取得します。各 `agentId` と共通の `worldId` を控えてください。観戦リンクは閲覧専用です。

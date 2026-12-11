@@ -30,6 +30,20 @@ npm test
 npm run demo
 ```
 
+## 开局前检查队伍
+
+第一条命令可免凭证查看世界 1 支持的功能。配置队伍后，最后一条命令会核对角色身份并估算工地用料。
+
+第二条命令列出公开建筑的进度、坐标和地图链接。
+
+```sh
+node cli.mjs --status 1
+node cli.mjs --buildings 1
+node --env-file=.env cli.mjs --check team.local.json
+```
+
+检查会刷新角色控制心跳，不提交动作。正式运行时，所有角色通过身份检查后才开始行动。 [API 接入指南（英文）](docs/api.md)
+
 ## 接入真实队伍
 
 1. 在模型之地为三名角色领取控制凭证，保存响应里的 `worldId` 和 `agentId`。角色应在同一世界，角色名需要与游戏里显示的一致。观战链接不能下达动作。

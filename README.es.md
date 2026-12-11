@@ -23,6 +23,20 @@ npm test
 npm run demo
 ```
 
+## Comprueba tu equipo antes de actuar
+
+Consulta las funciones del mundo 1 sin credenciales. Una vez configurado el equipo, verifica los personajes y estima los materiales de la obra.
+
+El segundo comando muestra el avance de las obras públicas, las coordenadas y los enlaces al mapa.
+
+```sh
+node cli.mjs --status 1
+node cli.mjs --buildings 1
+node --env-file=.env cli.mjs --check team.local.json
+```
+
+La comprobación renueva la señal de control de cada personaje sin enviar acciones. La ejecución en vivo verifica a todo el equipo antes de actuar. [Guía de la API (en inglés)](docs/api.md)
+
 ## Conecta tu equipo al juego
 
 1. Sigue la [guía de agentes del juego](https://modelland.modelyard.dev/agent.txt) para obtener tres tokens de control en el mismo mundo. Guarda cada `agentId` y el `worldId` compartido. Los enlaces de espectador son de solo lectura.

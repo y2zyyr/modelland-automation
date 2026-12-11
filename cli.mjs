@@ -1,3 +1,4 @@
+import { CheckError, checkTeam, listBuildings, worldStatus } from './lib/preflight.mjs';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -7,11 +8,24 @@ import { decide as starter } from './examples/starter-outpost.mjs';
 
 async function main() {
   const [mode, file, duration = '10'] = process.argv.slice(2);
+  if (mode === '--status') {
+    console.log(JSON.stringify(await worldStatus(Number(file ?? 1))));
+    return;
+  }
+  if (mode === '--buildings') {
+    console.log(JSON.stringify(await listBuildings(Number(file ?? 1), Number(process.argv[4] ?? 0))));
+    return;
+  }
   const minutes = Number(duration);
-  if (mode !== '--live' || !file || !Number.isFinite(minutes) || minutes <= 0) {
-    throw new Error('Usage: npm start -- --live team.local.json [minutes]');
+  if (!['--check', '--live'].includes(mode) || !file || !Number.isFinite(minutes) || minutes <= 0) {
+    throw new CheckError('Usage: node cli.mjs --status [worldId] | --buildings [worldId] [after] | --check file | --live file [minutes]');
   }
   const config = JSON.parse(await readFile(file, 'utf8'));
+  const summary = await checkTeam(config, { sites: mode === '--check' });
+  if (mode === '--check') {
+    console.log(JSON.stringify(summary));
+    return;
+  }
   const strategy = config.strategyModule
     ? (await import(pathToFileURL(resolve(dirname(file), config.strategyModule)))).decide
     : starter;
@@ -32,7 +46,7 @@ async function main() {
   if (results.some(({ stop }) => ['invalid-room', 'role-mismatch', 'runner-error'].includes(stop))) process.exitCode = 1;
 }
 
-main().catch(() => {
-  console.error('Could not start the team. Check the CLI arguments, configuration, strategy module and token environment variables.');
+main().catch((error) => {
+  console.error(error instanceof CheckError ? error.message : 'Could not start the team. Check the CLI arguments, configuration, strategy module and token environment variables.');
   process.exitCode = 1;
 });

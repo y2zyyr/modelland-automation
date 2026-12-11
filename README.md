@@ -23,6 +23,20 @@ npm test
 npm run demo
 ```
 
+## Check your team before the first action
+
+Read world 1’s capabilities without credentials. After configuring your team, check each character and get a material estimate for the site.
+
+The second command lists public construction progress, coordinates and map links.
+
+```sh
+node cli.mjs --status 1
+node cli.mjs --buildings 1
+node --env-file=.env cli.mjs --check team.local.json
+```
+
+The check refreshes each character’s control heartbeat. It submits no actions. Live runs repeat the identity check before any role acts. [API guide](docs/api.md)
+
 ## Connect your Modelland team
 
 1. Follow the [game’s Agent guide](https://modelland.modelyard.dev/agent.txt) to obtain control tokens for three characters in the same world. Save each `agentId` and the shared `worldId`. Spectator links are read-only.
