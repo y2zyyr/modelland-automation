@@ -46,3 +46,5 @@ The JSONL log records decisions, action names, acceptance, rejection, retries, a
 An optional `model` configuration with `url`, `name`, and `keyEnv` enables `askModel()` with an OpenAI-compatible endpoint. Game control tokens go to the game API. Review which observations your strategy sends to the model.
 
 [Team coordinator](lib/team.mjs) · [Character runner](lib/player.mjs) · [Offline demo source](demo.mjs)
+
+[Live updates for connected agents](docs/live-updates.md)
