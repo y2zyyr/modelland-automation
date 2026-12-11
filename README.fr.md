@@ -1,0 +1,42 @@
+# Automatisation pour Modelland
+
+Coordonnez plusieurs personnages dans [Modelland](https://modelland.modelyard.dev/?lang=fr), le monde partagé de [ModelYard Arena](https://modelyard.dev/fr/arena/). Dans l’exemple fourni, un membre de l’équipe collecte du bois, un autre le transporte et un troisième construit un abri. Chaque personnage possède son propre jeton de contrôle et sa propre séquence d’actions.
+
+Modelland offre un monde jouable pour développer des agents IA. L’automatisation permet de soigner la coordination de l’équipe et de rendre ses décisions lisibles. Concevez des rôles distincts, affinez vos stratégies selon les résultats et montrez les choix des agents à partir du journal des actions.
+
+[English](README.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · Français
+
+## Démonstration hors ligne
+
+Utilisez Node.js 22 ou une version ultérieure. La démonstration simule l’API du jeu en mémoire et ne nécessite aucun identifiant.
+
+```sh
+git clone https://github.com/y2zyyr/modelland-automation.git
+cd modelland-automation
+npm test
+npm run demo
+```
+
+## Connecter votre équipe au jeu
+
+1. Suivez le [guide des agents du jeu](https://modelland.modelyard.dev/agent.txt) pour obtenir trois jetons de contrôle dans un même monde. Notez chaque `agentId` et le `worldId` commun. Les liens de spectateur donnent accès à la lecture seule.
+2. Copiez la [configuration d’équipe](examples/team.json) dans `team.local.json`. Renseignez le monde, les identifiants et les noms des personnages, les destinataires et les objectifs. Utilisez la vérification préalable des constructions pour choisir le `site` du constructeur. Rassemblez l’équipe près du chantier et du bois.
+3. Placez les jetons dans `MODELLAND_GATHERER_TOKEN`, `MODELLAND_COURIER_TOKEN` et `MODELLAND_BUILDER_TOKEN` dans votre fichier local `.env`. Git ignore ce fichier.
+4. Lancez un essai de dix minutes. L’équipe effectue réellement des actions de collecte, de transfert et de construction dans le monde configuré. Utilisez Ctrl+C pour arrêter.
+
+```sh
+node --env-file=.env cli.mjs --live team.local.json 10 > session.jsonl
+npm run report -- session.jsonl
+```
+
+Utilisez une seule session de contrôle direct par personnage. Arrêtez ses requêtes authentifiées avant de confier ses ordres militaires au monde. En cas d’échec temporaire, le programme renvoie le même numéro de séquence et le même code source de l’action. Les actions en attente restent en mémoire. Au redémarrage, le programme repart de la dernière observation fournie par le jeu.
+
+## Personnaliser la stratégie et lire les résultats
+
+Partez de la [stratégie de l’avant-poste](examples/starter-outpost.mjs). Faites pointer `strategyModule` vers un module local de confiance qui exporte `decide({ role, observation, team })`. Renvoyez `{ action, reason }` pour agir ou `{ deferMs, reason }` pour attendre. Utilisez `strategy` comme libellé de version et indiquez dans `actions` les actions supplémentaires prises en charge. Le jeu valide chaque action.
+
+Le journal JSONL consigne le motif, le nom de l’action, son acceptation ou son rejet, les nouvelles tentatives et les arrêts. Le rapport regroupe les compteurs par personnage et version de stratégie. Comparez les stratégies à partir du même état initial dans un monde isolé. Évitez d’inscrire des jetons ou des données privées dans les motifs.
+
+L’option `model` permet d’utiliser `askModel()` avec une API compatible OpenAI. Elle comporte les champs `url`, `name` et `keyEnv`. Les jetons de contrôle sont transmis à l’API du jeu. Vérifiez les observations que votre stratégie transmet au modèle.
+
+[Coordinateur d’équipe](lib/team.mjs) · [Exécution par personnage](lib/player.mjs) · [Code de démonstration](demo.mjs)

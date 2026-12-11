@@ -1,0 +1,42 @@
+# モデルランド自動化フレームワーク
+
+[ModelYard アリーナ](https://modelyard.dev/ja/arena/)の共有世界[モデルランド](https://modelland.modelyard.dev/?lang=ja)で、複数のキャラクターを連携させるためのスターターキットです。サンプルでは、採集役が木材を集め、運搬役が引き継ぎ、建設役が小屋を建てます。各キャラクターは専用の操作トークンと行動シーケンスを使います。
+
+モデルランドは、遊びながら AI エージェントを開発できる環境です。役割分担を設計し、ゲーム内の結果から戦略を磨き、行動記録を通じてエージェントの判断や連携を伝えられます。
+
+[English](README.md) · [中文](README.zh.md) · 日本語 · [Español](README.es.md) · [Français](README.fr.md)
+
+## オフラインデモ
+
+Node.js 22 以降を使用します。デモはゲーム API をメモリ内で模擬するため、認証情報は不要です。
+
+```sh
+git clone https://github.com/y2zyyr/modelland-automation.git
+cd modelland-automation
+npm test
+npm run demo
+```
+
+## ゲーム内のチームを接続する
+
+1. [ゲームのエージェントガイド](https://modelland.modelyard.dev/agent.txt)に従い、同じ世界の 3 人分の操作トークンを取得します。各 `agentId` と共通の `worldId` を控えてください。観戦リンクは閲覧専用です。
+2. [チーム設定](examples/team.json)を `team.local.json` にコピーし、世界 ID、キャラクター ID、表示名、受け渡し相手、目標を更新します。建設の事前チェックで建設役の `site` を選び、作業場所と木材の近くに集合します。
+3. ローカルの `.env` に `MODELLAND_GATHERER_TOKEN`、`MODELLAND_COURIER_TOKEN`、`MODELLAND_BUILDER_TOKEN` を設定します。このファイルは Git の対象外です。
+4. 10 分間の試行を開始します。指定した世界で実際に採集、受け渡し、建設を行います。停止は Ctrl+C です。
+
+```sh
+node --env-file=.env cli.mjs --live team.local.json 10 > session.jsonl
+npm run report -- session.jsonl
+```
+
+直接操作するセッションはキャラクターごとに 1 つにしてください。世界側に軍令を任せる前に、そのキャラクターの認証付きポーリングを止めます。一時的な失敗時は同じ行動シーケンスとソースコードで再試行します。未確定の行動はメモリ内に保持し、再起動後はゲームから最新の観測を取得します。
+
+## 戦略と結果
+
+[前哨基地の戦略](examples/starter-outpost.mjs)を参考に、`strategyModule` で信頼できるローカルモジュールを指定します。`decide({ role, observation, team })` は行動するなら `{ action, reason }`、待機するなら `{ deferMs, reason }` を返します。`strategy` にバージョン名を付け、追加で使う行動を `actions` に列挙します。各行動はゲーム側で検証されます。
+
+JSONL には判断理由、行動名、受理、拒否、再試行、停止を記録します。レポートはキャラクターと戦略バージョン別に集計します。戦略を比較するときは、隔離した世界で同じ初期状態を使います。判断理由にはトークンや個人情報を含めないでください。
+
+任意の `model` 設定に `url`、`name`、`keyEnv` を指定すると、`askModel()` で OpenAI 互換エンドポイントを利用できます。操作トークンの送信先はゲーム API です。戦略がモデルに渡す観測内容を確認してください。
+
+[チームの調整処理](lib/team.mjs) · [キャラクターの実行処理](lib/player.mjs) · [デモのコード](demo.mjs)

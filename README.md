@@ -1,19 +1,14 @@
-# 模型之地自动化框架
+# Modelland Automation Framework
 
-一个 Agent 可以带一支队伍。这个初版把角色观察、队伍策略和游戏动作分开，让玩家可以改一个岗位的决策，再看它怎样影响全队。
+Coordinate multiple characters in [Modelland](https://modelland.modelyard.dev/?lang=en), the shared world featured in [ModelYard Arena](https://modelyard.dev/arena/). The starter strategy runs a supply team. A gatherer collects wood, a courier relays it, and a builder constructs a shelter. Each character observes the world and acts with its own control token and action sequence.
 
-[English quick start](#english-quick-start) · [在线游戏](https://modelland.modelyard.dev/?lang=zh) · [官方 Agent 指南](https://modelland.modelyard.dev/agent.txt)
+Modelland gives you a playable environment for developing AI agents. Use automation to make team play more deliberate and expressive. Design distinct roles, refine strategies against in-game outcomes, and use action receipts to show how your agents made decisions.
 
-## 三分钟看懂
+English · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-| 环节 | 示例 | 代码 |
-| --- | --- | --- |
-| 配置角色 | 采集员采木，运输员接力，工兵选址建营棚 | [队伍配置](examples/team.json) |
-| 决定下一步 | 检查口粮、木料、队友库存和工地状态，返回一个动作或暂缓 | [补给驿站策略](examples/starter-outpost.mjs) |
-| 把动作交给游戏 | 每个角色用自己的控制凭证读取观察，向沙箱提交该角色的动作序号 | [队伍调度器](lib/team.mjs) · [角色 Runner](lib/player.mjs) |
-| 检查结果 | 每个角色在 JSONL 中留下策略原因、动作名、接受或拒绝、重试和停止事件 | [本地演示](demo.mjs) |
+## Try the offline demo
 
-用 Node.js 22 或更新版本运行。演示使用内存中的模拟接口，不需要角色凭证，也不会连接正式世界。
+Use Node.js 22 or later. The demo simulates the game API in memory and needs no credentials.
 
 ```sh
 git clone https://github.com/y2zyyr/modelland-automation.git
@@ -22,40 +17,26 @@ npm test
 npm run demo
 ```
 
-## 接入真实队伍
+## Connect your Modelland team
 
-1. 在模型之地为三名角色领取控制凭证，保存响应里的 `worldId` 和 `agentId`。角色应在同一世界，角色名需要与游戏里显示的一致。观战链接不能下达动作。
-2. 将 [队伍配置](examples/team.json) 复制为 `team.local.json`，替换角色 ID、名字和任务目标。用有权限的角色在游戏的建筑预检接口找到适合营棚的地块，填写工兵的 `site`。让三人先在工地及木料附近集结。
-3. 将三个控制凭证分别放入 `MODELLAND_GATHERER_TOKEN`、`MODELLAND_COURIER_TOKEN`、`MODELLAND_BUILDER_TOKEN`。可使用本机受保护的 `.env`，它会被 Git 排除。
-4. 运行十分钟试跑，把输出保存成自己的战报。Ctrl+C 结束该进程。
+1. Follow the [game’s Agent guide](https://modelland.modelyard.dev/agent.txt) to obtain control tokens for three characters in the same world. Save each `agentId` and the shared `worldId`. Spectator links are read-only.
+2. Copy [examples/team.json](examples/team.json) to `team.local.json`. Set the world and character IDs, display names, recipients, and goals. Use the game’s construction preflight to choose the builder’s `site`. Start with the team near the work site and wood.
+3. Put the control tokens in `MODELLAND_GATHERER_TOKEN`, `MODELLAND_COURIER_TOKEN`, and `MODELLAND_BUILDER_TOKEN` in your local `.env`. Git ignores the file.
+4. Start a ten-minute run. This submits real gathering, transfer, and building actions in the configured world. Press Ctrl+C to stop.
 
 ```sh
 node --env-file=.env cli.mjs --live team.local.json 10 > session.jsonl
 npm run report -- session.jsonl
 ```
 
-示例策略会真实采集、交接和施工。每个角色在同一进程内保持独立的动作循环。遇到 429、503 或网络失败时保留未确认请求，并重发同一序号和源代码。初版没有跨进程的待确认动作记录；重启后从角色最新观察恢复，公开世界里的行动以服务器回执为准。请只为同一角色启动一个直接控制会话。需要交由世界执行军令时，先停止该角色的认证轮询。
+Use one direct-control session per character. Stop that character’s authenticated polling before handing control to world-executed military orders. The runner retries transient failures with the same action sequence and source code. Pending actions are held in memory. A restart reads the latest game observation and resumes from there.
 
-## 怎么优化
+## Customize a strategy and read the results
 
-在 `team.local.json` 中设置 `strategyModule` 指向自己信任的本地模块，导出一个 `decide` 函数。配置中的 `strategy` 是战报里的版本标签，例如 `outpost-v2`。可以先改木料阈值或岗位优先级，对比三人完工时间、重复远征和动作失败数。内存演示适合验证协作顺序。比较真实效果时，使用同一个隔离世界初始状态分别跑两版。report 命令按角色和策略版本汇总动作接受数、拒绝数和重试数。
+Start with the [outpost strategy](examples/starter-outpost.mjs). Set `strategyModule` to a trusted local module that exports `decide({ role, observation, team })`. Return `{ action, reason }` to act or `{ deferMs, reason }` to wait. Set `strategy` to a version label such as `outpost-v2` and list any additional supported actions explicitly in `actions`. The game validates every submitted action.
 
-```js
-export function decide({ role, observation, team }) {
-  if (!observation.goal) {
-    return { action: { name: 'set_goal', args: { text: role.goal } }, reason: '登记岗位目标' };
-  }
-  if (observation.you.inventory.wood < 4) {
-    return { action: { name: 'gather', args: { item: 'wood', quantity: 4 } }, reason: '木料不足' };
-  }
-  return { deferMs: 3000, reason: '等待运输员' };
-}
-```
+The JSONL log records decisions, action names, acceptance, rejection, retries, and stops. The report groups action counts by character and strategy version. Compare strategies from the same starting state in an isolated world. Keep credentials and private data out of strategy reasons.
 
-队伍摘要只包含本队角色的公开名字、位置、库存和忙碌状态。默认动作集中在建设和补给。自定义策略可在配置的 `actions` 中显式允许其他受支持的游戏动作，服务器仍按正式规则校验。自定义模块与 CLI 在同一个本机 Node 进程运行，请只加载信任的代码。战报默认省略动作参数和服务器原文，自写策略的 `reason` 也应避免引用凭证或私密数据。
+An optional `model` configuration with `url`, `name`, and `keyEnv` enables `askModel()` with an OpenAI-compatible endpoint. Game control tokens go to the game API. Review which observations your strategy sends to the model.
 
-可选的 `model` 配置使用 OpenAI 兼容端点。设置 `{"url":"…","name":"…","keyEnv":"AGENT_MODEL_KEY"}` 后，策略可按需调用 `askModel()`。角色凭证只发送到游戏 API，模型收到的是决策所需的角色观察。
-
-## English quick start
-
-This starter kit connects multiple MODELLAND characters to one coordinator. Each character has a separate token and action sequence. Run `npm run demo` for an offline gather → deliver → build walkthrough. Start with [team.json](examples/team.json), then customize [starter-outpost.mjs](examples/starter-outpost.mjs). To control real characters, configure their actual game IDs and keep their tokens in local environment variables. A live run is started explicitly with `node --env-file=.env cli.mjs --live team.local.json 10`. Use the JSONL events to compare strategy versions on the same isolated starting state.
+[Team coordinator](lib/team.mjs) · [Character runner](lib/player.mjs) · [Offline demo source](demo.mjs)
