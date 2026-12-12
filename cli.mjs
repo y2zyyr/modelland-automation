@@ -22,14 +22,15 @@ async function main() {
     return;
   }
   const minutes = Number(duration);
-  if (!['--check', '--live'].includes(mode) || !file || !Number.isFinite(minutes) || minutes <= 0) {
-    throw new CheckError('Usage: node cli.mjs --status [worldId] | --frontier [worldId] | --buildings [worldId] [after] | --check file | --live file [minutes]');
+  if (!['--check', '--live', '--dynamic'].includes(mode) || !file || !Number.isFinite(minutes) || minutes <= 0) {
+    throw new CheckError('Usage: node cli.mjs --status [worldId] | --frontier [worldId] | --buildings [worldId] [after] | --check file | --dynamic file [minutes] | --live file [minutes]');
   }
   const config = JSON.parse(await readFile(file, 'utf8'));
+  if (mode === '--dynamic' && config.blueprintFile) throw new CheckError('Use a team strategy for dynamic mode');
   const plan = config.blueprintFile
     ? await loadPlan(resolve(dirname(file), config.blueprintFile), config)
     : null;
-  const summary = await checkTeam(config, { sites: mode === '--check' });
+  const summary = mode === '--dynamic' ? null : await checkTeam(config, { sites: mode === '--check' });
   plan?.checkBounds(summary.size);
   if (mode === '--check') {
     console.log(JSON.stringify(summary));
@@ -48,11 +49,13 @@ async function main() {
   process.once('SIGTERM', () => abort.abort());
   process.on('SIGUSR1', () => { paused = true; });
   process.on('SIGUSR2', () => { paused = false; });
-  const results = await runTeam(config, {
+  const run = mode === '--dynamic' ? (await import('./lib/dynamic.mjs')).runDynamic : runTeam;
+  const results = await run(config, {
+    directory: dirname(resolve(file)),
     decide: strategy, minutes, signal: abort.signal, modelDecider: model,
     log: (entry) => console.log(JSON.stringify(entry)), isPaused: () => paused,
   });
-  const failures = ['invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement', 'invalid-farm', 'invalid-frontier'];
+  const failures = ['join-unconfirmed', 'unfilled', 'invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement', 'invalid-farm', 'invalid-frontier'];
   if (results.some(({ stop }) => plan ? stop !== 'plan-complete' : failures.includes(stop))) process.exitCode = 1;
 }
 

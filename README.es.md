@@ -31,6 +31,18 @@ npm test
 npm run demo
 ```
 
+## [Equipos dinámicos](docs/dynamic.md)
+
+Crea un equipo por funciones. Recupera las identidades tras una desconexión y sustituye a un miembro solo cuando se confirme su muerte.
+
+Node.js 22.13 o posterior. Hasta 30 personajes vivos. Verifica el mundo y el terreno antes de crear personajes reales.
+
+```sh
+node cli.mjs --dynamic team.local.json 10
+```
+
+[examples/dynamic-team.json](examples/dynamic-team.json)
+
 ## Comprueba tu equipo antes de actuar
 
 Consulta las funciones del mundo 1 sin credenciales. Una vez configurado el equipo, verifica los personajes y estima los materiales de la obra.

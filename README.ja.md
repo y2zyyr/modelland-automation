@@ -31,6 +31,18 @@ npm test
 npm run demo
 ```
 
+## [動的チーム](docs/dynamic.md)
+
+役割ごとに自動でチームを編成します。再接続時は元のキャラクターを使い、死亡が確認された場合のみ補充します。
+
+Node.js 22.13 以上。生存キャラクターは最大 30 人です。実行前に世界と建設地を確認してください。実際のキャラクターが作成されます。
+
+```sh
+node cli.mjs --dynamic team.local.json 10
+```
+
+[examples/dynamic-team.json](examples/dynamic-team.json)
+
 ## 開始前にチームを確認
 
 最初のコマンドで認証なしに世界 1 の機能を確認できます。チーム設定後、最後のコマンドで各メンバーの本人確認と資材の見積もりを行います。

@@ -31,6 +31,18 @@ npm test
 npm run demo
 ```
 
+## [Dynamic teams](docs/dynamic.md)
+
+Start with a job plan. Reuse saved identities after a disconnect and replace a teammate only after confirmed death.
+
+Node.js 22.13+. Review the world and site before running. This command creates live characters.
+
+```sh
+node cli.mjs --dynamic team.local.json 10
+```
+
+[examples/dynamic-team.json](examples/dynamic-team.json)
+
 ## Check your team before the first action
 
 Read world 1’s capabilities without credentials. After configuring your team, check each character and get a material estimate for the site.

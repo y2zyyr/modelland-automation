@@ -38,6 +38,18 @@ npm test
 npm run demo
 ```
 
+## [动态团队](docs/dynamic.md)
+
+按岗位自动建队，断线或重启后沿用原身份。只有服务器明确确认角色死亡，才补充同岗位。
+
+使用 Node.js 22.13 以上版本。最多同时存活 30 个角色。运行前请核对世界和工地，命令会创建正式角色。
+
+```sh
+node cli.mjs --dynamic team.local.json 10
+```
+
+[examples/dynamic-team.json](examples/dynamic-team.json)
+
 ## 开局前检查队伍
 
 第一条命令可免凭证查看世界 1 支持的功能。配置队伍后，最后一条命令会核对角色身份并估算工地用料。

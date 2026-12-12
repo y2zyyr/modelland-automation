@@ -31,6 +31,18 @@ npm test
 npm run demo
 ```
 
+## [Équipes dynamiques](docs/dynamic.md)
+
+Créez une équipe par rôle. Retrouvez les mêmes personnages après une coupure et remplacez uniquement ceux dont le décès est confirmé.
+
+Node.js 22.13 ou version ultérieure. Jusqu’à 30 personnages vivants. Vérifiez le monde et le terrain avant de créer des personnages en jeu.
+
+```sh
+node cli.mjs --dynamic team.local.json 10
+```
+
+[examples/dynamic-team.json](examples/dynamic-team.json)
+
 ## Vérifiez votre équipe avant de commencer
 
 Consultez les fonctions du monde 1 sans identifiants. Après configuration, vérifiez les personnages et estimez les matériaux du chantier.
