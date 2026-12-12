@@ -1,8 +1,10 @@
 # Dynamic teams
 
-Use **Node.js 22.13 or later** with the built-in SQLite module. The fixed roster commands remain available. Dynamic mode assigns one character to each job in a local team file. The example has a woodcutter, a courier and a builder. The game limits a player to 30 living characters across worlds. The CLI has no headcount switch.
+Use **Node.js 22.13 or later** with the built-in SQLite module. The fixed roster commands remain available. Dynamic mode assigns one character to each job in a local team file. The example has a woodcutter, a courier and a builder. The game limits each team to 30 living characters across worlds. The CLI has no headcount switch.
 
 ## Start a team
+
+For a browser-created team, set MODELLAND_TEAM_TOKEN from the private join prompt before recruiting. New teams retain the first join credential in the private roster and reuse it for every replacement. Keep the roster out of logs and source control.
 
 ```sh
 cp examples/dynamic-team.json team.local.json
@@ -18,6 +20,16 @@ The following command **registers missing characters and runs live actions** for
 ```sh
 node cli.mjs --dynamic team.local.json 10 > team-session.jsonl
 ```
+
+## Upgrade an existing team
+
+Before the first upgraded launch, keep the existing configuration and private roster in place. A legacy roster has character credentials but no team credential. When the selected world advertises `teamMigration: true`, the controller verifies the saved roles and sends one `POST /api/team/migrate` containing all living legacy control tokens. Only a successful observation with `dead: true` excludes a character. Observations refresh the control heartbeat.
+
+If the same team also has old characters in other worlds or directories, stop their controllers and list **all** extra control-token environment variable names in the main configuration before migrating, for example `"legacyTokenEnvs": ["OTHER_WORLD_BUILDER", "OTHER_WORLD_COURIER"]`. Only list members of this team. Never include a new-team member or someone else's token. Use one migration for the complete group of 1–30 living characters. The launcher does not search unrelated files. Keep each world's existing controller configuration for subsequent runs and supply the resulting `MODELLAND_TEAM_TOKEN` to the other controllers.
+
+The private roster stores the exact group before sending the request. After a successful response the runner saves `teamId` and `teamToken` atomically, retaining character tokens. Subsequent recruitment and death replacements use the saved team credential. A new team receives its credential from the first successful join.
+
+If migration cannot be confirmed, the log shows `migration-pending`. Existing roles keep running and recruitment pauses. Restart from the same directory to retry. After a lost response the controller resends the same group even if a member has since died. Keep the roster intact. A rejected group needs reconciliation with the server operator. Do not start a fresh team or submit a smaller subset to bypass a failure.
 
 ## Restart and recovery
 

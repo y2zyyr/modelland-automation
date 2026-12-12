@@ -21,8 +21,9 @@ async function setup(t) {
       if (url.pathname === '/agent.txt') return new Response('MODELLAND Guide');
       if (url.pathname === '/api/join') {
         joins++;
+        assert.equal(JSON.parse(opts.body).teamToken, joins === 1 ? undefined : 'TEAM_SECRET');
         if (overrides.join) return overrides.join();
-        return Response.json({ name: 'Ada' + joins, agentId: joins, worldId: 2, token: 'SECRET' + joins });
+        return Response.json({ teamToken: 'TEAM_SECRET', name: 'Ada' + joins, agentId: joins, worldId: 2, token: 'SECRET' + joins });
       }
       if (url.pathname === '/api/observe') {
         observations++;
@@ -142,4 +143,100 @@ test('more than thirty jobs fail before any registration', async t => {
   const { run, joins } = await setup(t);
   await assert.rejects(run({}, { ...config, roles: Array(31).fill(config.roles[0]) }), /thirty/);
   assert.equal(joins(), 0);
+});
+
+async function legacyTeam(t) {
+  const directory = await mkdtemp(join(tmpdir(), 'legacy-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const file = join(directory, '.modelland/roster.json');
+  const logs = [];
+  const migrations = [];
+  const joins = [];
+  const team = { ...config, legacyTokenEnvs: ['OTHER_WORLD'], roles: [
+    { ...config.roles[0], agentId: 7, tokenEnv: 'FIRST' },
+    { name: 'Bea', goal: 'Help', job: 'courier' },
+  ] };
+  let observed = 0;
+  let decisions = 0;
+  async function run({ mode = 'success', extra = 'SECRET2' } = {}) {
+    const controller = new AbortController();
+    const request = async (url, opts) => {
+      if (url.pathname === '/agent.txt') return new Response('MODELLAND Guide');
+      if (url.pathname === '/agent-updates.json') return Response.json({});
+      if (url.pathname === '/api/status') return Response.json({ ok: true, worldId: 2, teamMigration: mode !== 'disabled' });
+      if (url.pathname === '/api/observe') {
+        const token = opts.headers.Authorization.slice(7);
+        const other = token === 'SECRET2';
+        if (other && mode === 'offline') return Response.json({ dead: true }, { status: 503 });
+        if (other && mode === 'dead') return Response.json({ dead: true });
+        observed++;
+        return Response.json({ worldId: other ? 1 : 2, nextSequence: 1, goal: 'Build',
+          ...(other && mode === 'mixed' ? { teamId: 'another' } : {}),
+          you: { name: token === 'SECRET3' ? 'Bea' : 'Ada', id: token === 'SECRET3' ? 8 : 7, pos: { x: 2, z: 2 } } });
+      }
+      if (url.pathname === '/api/team/migrate') {
+        migrations.push({ body: JSON.parse(opts.body), redirect: opts.redirect, method: opts.method });
+        if (mode === 'lost') throw new Error('SECRET receipt lost');
+        if (mode === 'rejected') return Response.json({ error: 'SECRET' }, { status: 409 });
+        return Response.json({ teamId: 'group', teamToken: 'TEAM_SECRET',
+          count: mode === 'short' ? 0 : JSON.parse(opts.body).tokens.length });
+      }
+      if (url.pathname === '/api/join') {
+        joins.push(JSON.parse(opts.body));
+        return Response.json({ teamId: 'group', name: 'Bea', token: 'SECRET3', agentId: 8, worldId: 2 });
+      }
+      throw new Error('unexpected call');
+    };
+    await runDynamic(team, { directory, request, env: { FIRST: 'SECRET1', OTHER_WORLD: extra },
+      decide: () => { decisions++; controller.abort(); return { deferMs: 1000 }; },
+      pause: () => delay(1), signal: controller.signal, minutes: 0.006, log: item => logs.push(item) });
+    return JSON.parse(await readFile(file, 'utf8'));
+  }
+  return { run, file, logs, migrations, joins, activity: () => ({ decisions, observed }) };
+}
+
+test('legacy roster migrates living members across worlds once before recruiting', async t => {
+  const f = await legacyTeam(t);
+  const state = await f.run();
+  assert.equal(state.teamToken, 'TEAM_SECRET');
+  assert.equal(state.teamId, 'group');
+  assert.equal(state.slots[0].token, 'SECRET1');
+  assert.equal(state.slots[1].token, 'SECRET3');
+  assert.equal((await stat(f.file)).mode & 0o777, 0o600);
+  assert.deepEqual(f.joins, [{ name: 'Bea', teamToken: 'TEAM_SECRET' }]);
+  await f.run();
+  assert.deepEqual(f.migrations, [{ body: { tokens: ['SECRET1', 'SECRET2'] }, method: 'POST', redirect: 'error' }]);
+  assert.doesNotMatch(JSON.stringify(f.logs), /SECRET/);
+});
+
+test('an ambiguous migration retries the exact saved cohort after a restart', async t => {
+  const f = await legacyTeam(t);
+  const pending = await f.run({ mode: 'lost' });
+  assert.deepEqual(pending.migrationTokens, ['SECRET1', 'SECRET2']);
+  assert.equal(f.joins.length, 0);
+  assert.ok(f.activity().decisions > 0);
+  const restored = await f.run({ extra: 'DIFFERENT' });
+  assert.deepEqual(f.migrations[0], f.migrations[1]);
+  assert.equal(restored.teamId, 'group');
+  assert.equal(restored.migrationTokens, undefined);
+  assert.equal(f.joins[0].teamToken, 'TEAM_SECRET');
+});
+
+test('migration failures preserve control and block recruiting even with vacancies', async t => {
+  for (const mode of ['offline', 'mixed', 'disabled', 'short', 'rejected']) {
+    const f = await legacyTeam(t);
+    const state = await f.run({ mode });
+    assert.equal(state.slots[0].token, 'SECRET1');
+    assert.equal(state.teamToken, undefined);
+    assert.equal(f.joins.length, 0);
+    assert.ok(f.activity().decisions > 0);
+    assert.equal(f.migrations.length, ['short', 'rejected'].includes(mode) ? 1 : 0);
+    assert.doesNotMatch(JSON.stringify(f.logs), /SECRET/);
+  }
+});
+
+test('only an explicit successful death observation excludes a legacy identity', async t => {
+  const f = await legacyTeam(t);
+  await f.run({ mode: 'dead' });
+  assert.deepEqual(f.migrations[0].body.tokens, ['SECRET1']);
 });
