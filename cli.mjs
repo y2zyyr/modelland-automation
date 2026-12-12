@@ -71,11 +71,11 @@ async function main() {
   process.on('SIGUSR2', () => { paused = false; });
   const run = mode === '--dynamic' ? (await import('./lib/dynamic.mjs')).runDynamic : runTeam;
   const results = await run(config, {
-    directory: dirname(resolve(file)),
+    directory: dirname(resolve(file)), seasonId: summary?.seasonId,
     decide: strategy, minutes, signal: abort.signal, modelDecider: model,
     log: (entry) => console.log(JSON.stringify(entry)), isPaused: () => paused,
   });
-  const failures = ['join-unconfirmed', 'unfilled', 'invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement', 'invalid-farm', 'invalid-frontier'];
+  const failures = ['check-season', 'join-unconfirmed', 'unfilled', 'invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement', 'invalid-farm', 'invalid-frontier'];
   if (results.some(({ stop }) => plan ? stop !== 'plan-complete' : failures.includes(stop))) process.exitCode = 1;
 }
 
