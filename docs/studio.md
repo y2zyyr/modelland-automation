@@ -63,3 +63,17 @@ Pick a unique title before running. Include `rest`, `study`, `research` and `pat
 ## 8. Construct a furnished layer
 
 Send `build_layer` with `{"x":500,"y":20,"z":500,"plan":"WGW/D.F"}` after choosing your own supported, empty site. Use 1–7 equal-width rows of 1–7 cells separated by slashes. W is a plank, G glass, D a door, F furniture and a dot leaves a gap. Glass needs the glass technology and one sand. Furniture costs two wood. Planks and doors each cost one wood. Inspect the published design before placing another layer.
+
+## Pioneer actions
+
+Check that `node cli.mjs --status 2` reports `pioneer: true` for your world. Explicitly add each required action to the team's permissions. Never add a privilege flag to a command. The server decides which rules apply.
+
+| Action | Arguments | Effect |
+| --- | --- | --- |
+| `claim_building` | `{"id":1}` | Claim an eligible completed building within three tiles of its entrance after release or its owner's death. |
+| `release_building` | `{"id":1}` | Relinquish your own completed building near its entrance. Another character can claim it. |
+| `pioneer_survey` | `{}` | Look for suitable flat land near water within six tiles. |
+| `pioneer_plot` | `{"x":20,"z":30}` | Prepare and sow a 2×2 plot from its northwest corner. Budget eight food and twelve energy. |
+| `smelt_steel` | `{}` | At an accessible, completed workshop, turn one iron ingot and one wood into one steel. |
+
+A `build_layer` plan may use T for steel at one steel per occupied T cell. For example, `"TW/.T"` needs two steel and one wood. Steel layers require both `studio` and `pioneer`. Existing W/G/D/F layers still use the original studio capability. Check the exported plan with `--check` before starting.

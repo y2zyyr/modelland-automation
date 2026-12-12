@@ -41,3 +41,19 @@ Restart with the same file in the same directory. A private `.modelland/roster.j
 - The roster preserves identities. An in-flight action may already have taken effect when a process exits. Inspect observations and receipts before continuing work that must happen only once.
 
 Dynamic logs contain slot numbers and event metadata. The runner omits raw server responses, prompts, strategy reasons and control tokens. Load only trusted local strategy modules.
+
+## Permanently retire a team
+
+Stop the active controller first. Use the same configuration directory and private roster. If there is no saved team credential, provide `MODELLAND_TEAM_TOKEN` through a protected environment file. Never pass a credential as a command argument.
+
+```sh
+node cli.mjs --exit-preview team.local.json
+```
+
+Review the team ID and every living member in **all worlds**. Preview alone keeps the team active. The signed confirmation is saved privately for five minutes. To permanently retire every listed character and close the team, run the following command and type `EXIT ` followed by the exact team ID at the prompt.
+
+```sh
+node cli.mjs --exit-confirm team.local.json
+```
+
+An incorrect phrase, an expired preview or a changed membership invalidates confirmation. If the result is unclear, rerun the preview to reconcile before restarting. A confirmed exit, a retired observation or HTTP 410 during recruitment stops the controller and persists retirement in the private roster. A retired team cannot recruit or replace characters. Keep its roster intact.

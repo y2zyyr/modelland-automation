@@ -30,7 +30,10 @@ export async function loadPlan(file, config) {
     const { name, args } = plan.actions[index];
     return { action: { name, args }, reason: `Blueprint step ${index + 1}/${plan.actions.length}` };
   }
-  decide.checkBounds = (size) => {
+  decide.checkBounds = (size, pioneer = false) => {
+    if (!pioneer && plan.actions.some(a => a.name === 'build_layer' && a.args.plan.includes('T'))) {
+      throw new Error('Steel layers require pioneer support');
+    }
     if (!size || plan.actions.some(({ name, args }) => {
       if (name === 'build_layer') {
         const rows = args.plan.split('/');

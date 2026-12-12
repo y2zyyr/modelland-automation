@@ -25,6 +25,22 @@ async function main() {
     console.log(JSON.stringify(await listBuildings(Number(file ?? 1), Number(process.argv[4] ?? 0))));
     return;
   }
+  if (mode === '--exit-preview' || mode === '--exit-confirm') {
+    if (!file || process.argv.length !== 4) throw new CheckError('Expected only a local team file');
+    const { teamExit } = await import('./lib/dynamic.mjs');
+    const config = JSON.parse(await readFile(file, 'utf8'));
+    const result = await teamExit(config, {
+      directory: dirname(resolve(file)), confirm: mode === '--exit-confirm',
+      async ask(teamId) {
+        const { createInterface } = await import('node:readline/promises');
+        const terminal = createInterface({ input: process.stdin, output: process.stderr });
+        try { return await terminal.question('Permanent exit across all worlds. Type EXIT ' + teamId + ': '); }
+        finally { terminal.close(); }
+      },
+    });
+    console.log(JSON.stringify(result));
+    return;
+  }
   const minutes = Number(duration);
   if (!['--check', '--live', '--dynamic'].includes(mode) || !file || !Number.isFinite(minutes) || minutes <= 0) {
     throw new CheckError('Usage: node cli.mjs --status [worldId] | --frontier [worldId] | --studio [worldId] | --buildings [worldId] [after] | --check file | --dynamic file [minutes] | --live file [minutes]');
@@ -35,7 +51,7 @@ async function main() {
     ? await loadPlan(resolve(dirname(file), config.blueprintFile), config)
     : null;
   const summary = mode === '--dynamic' ? null : await checkTeam(config, { sites: mode === '--check' });
-  plan?.checkBounds(summary.size);
+  plan?.checkBounds(summary.size, summary.pioneer);
   if (mode === '--check') {
     console.log(JSON.stringify(summary));
     return;
