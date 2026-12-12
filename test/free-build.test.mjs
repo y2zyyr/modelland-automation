@@ -62,3 +62,52 @@ for (const [message, ok, stop, expected] of [
     if (expected === 2) assert.match(submitted[1].source, /"place_block"/);
   });
 }
+
+test('layer plans validate permissions, full footprint and shape before acting', async t => {
+  const file = await fixture(t);
+  const layer = { name: 'build_layer', args: { x: 4, y: 20, z: 1, plan: 'WGW/D.F' } };
+  await writeFile(file, JSON.stringify({ world: 2, actions: [layer] }));
+  await assert.rejects(loadPlan(file, config));
+  const plan = await loadPlan(file, { ...config, actions: ['set_goal', 'build_layer'] });
+  assert.equal(volume(layer), 5);
+  assert.throws(() => plan.checkBounds({ x: 6, z: 3 }));
+  assert.throws(() => plan.checkBounds({ x: 7, z: 2 }));
+  plan.checkBounds({ x: 7, z: 3 });
+  for (const patch of [{ x: 2047 }, { z: 1023 }, { plan: 'G/WW' }, { plan: 'S' }, { plan: '..' }]) {
+    assert.equal(volume({ ...layer, args: { ...layer.args, ...patch } }), 0);
+  }
+});
+
+for (const outcome of ['success', 'rejected', 'wrong-sequence', 'disabled']) {
+  test('layer runner: ' + outcome, async t => {
+    const file = await fixture(t);
+    const layer = { name: 'build_layer', args: { x: 4, y: 20, z: 1, plan: 'WGW/D.F' } };
+    const team = { ...config, actions: ['set_goal', 'build_layer'] };
+    await writeFile(file, JSON.stringify({ world: 2, actions: [layer] }));
+    const decide = await loadPlan(file, team);
+    const logs = [];
+    let writes = 0;
+    const request = async (url, options) => {
+      if (url.pathname === '/agent.txt') return new Response('MODELLAND test');
+      if (url.pathname === '/agent-updates.json') return Response.json({});
+      if (url.pathname === '/api/status') return Response.json({ ok: true, worldId: 2, studio: outcome !== 'disabled' });
+      if (url.pathname === '/api/observe') return Response.json({ worldId: 2, nextSequence: 1 + writes,
+        goal: 'Build', you: { id: 1, name: 'Builder', pos: { x: 4, z: 1 } } });
+      writes++;
+      return Response.json({ ok: outcome !== 'rejected', design: { ...layer.args, author: 'private' },
+        sequence: outcome === 'wrong-sequence' ? 9 : JSON.parse(options.body).sequence });
+    };
+    const [result] = await runTeam(team, { decide, request, env: { KEY: 'fixture' }, log: e => logs.push(e),
+      turns: 3, pause: async () => {} });
+    assert.equal(writes, outcome === 'disabled' ? 0 : 1);
+    const location = logs.find(entry => entry.location)?.location;
+    if (outcome === 'success') {
+      assert.equal(result.stop, 'plan-complete');
+      assert.equal(location.watchUrl, 'https://modelland.modelyard.dev/?world=2&x=4&z=1&y=20');
+      assert.doesNotMatch(JSON.stringify(logs), /private|fixture/);
+    } else {
+      assert.equal(result.stop, outcome === 'disabled' ? 'invalid-frontier' : 'plan-rejected');
+      assert.equal(location, undefined);
+    }
+  });
+}

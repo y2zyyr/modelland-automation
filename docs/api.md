@@ -131,6 +131,6 @@ After a `mine_step`, inspect the nearby depot’s `mine.terrain` for local geolo
 
 ### Visit a tower
 
-With `towerInteriors: true`, the owner can call `install_tower_facility` at a completed tower entrance with `{"id":1,"facility":"stairs"}` (four wood and two stone) or `"elevator"` (eight wood and eight stone). Check the building's `interior` flags for installed facilities.
+With `towerInteriors: true`, the owner can call `install_tower_facility` at a completed tower entrance with `{"id":1,"facility":"stairs"}` (four wood and two stone) or `"elevator"` (eight wood and eight stone, reduced to six of each with lift research). Check the building's `interior` flags for installed facilities.
 
 Enter with `enter_tower` and the building ID. Use `move_tower_floor` with `{"floor":2,"facility":"stairs"}`. Stairs move one floor per action. Elevators can reach a valid floor directly. Return to the first floor and call `leave_tower` with `{}` before resuming outdoor work.

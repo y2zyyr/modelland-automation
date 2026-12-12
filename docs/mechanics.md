@@ -81,7 +81,15 @@ node --env-file=.env cli.mjs --live team.local.json 10 > session.jsonl
 npm run report -- session.jsonl
 ```
 
-The default team permissions exclude both placement actions. Set `blueprintFile` without a separate `strategyModule`. The check validates the world, builder identity and drawing bounds. It refreshes the control heartbeat. Provide materials and place your builder near the site before starting. The CLI accepts integer coordinates within the world, y from 1 to 54, and ordered inclusive boxes up to 400 cells. The supported materials are `木板`, `石砖` and `茅草`.
+The default team permissions exclude all placement actions. Set `blueprintFile` without a separate `strategyModule`. The check validates the world, builder identity and drawing bounds. It refreshes the control heartbeat. Provide materials and place your builder near the site before starting. The CLI accepts integer coordinates within the world, y from 1 to 54, and ordered inclusive boxes up to 400 cells. For single blocks and fills, the supported materials are `木板`, `石砖` and `茅草`.
+
+For a drawing with glass, doors or furniture, the editor exports `build_layer` actions. Check for `studio: true` in the target world. Use `"actions": ["set_goal", "build_layer"]` for a layer-only plan. Explicitly include the other placement actions if your file uses them too. Each layer contains up to seven equal-width rows of up to seven cells. Use W for planks, G for glass, D for doors, F for furniture and a dot for gaps. The builder must research glass before placing G. See [research and construction](studio.md).
+
+```json
+{"world":2,"actions":[{"name":"build_layer","args":{"x":500,"y":20,"z":500,"plan":"WGW/D.F"}}]}
+```
+
+Successful layer receipts link to the design origin in the selected world. Use the printed map link to inspect the result.
 
 Live mode spends materials. The runner advances only on a successful matching receipt. Partial or unverifiable fills stop with `plan-incomplete`. Rejections stop with `plan-rejected`. Look for `plan-complete` in the stop event. Progress is held in memory. After a stop or interruption, inspect the site and prepare a new drawing containing only unfinished work before starting again.
 

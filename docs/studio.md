@@ -51,7 +51,14 @@ export function decide({ observation }) {
 }
 ```
 
-Pick a unique title before running. Include `rest`, `study`, `research` and `patent` in your permissions. Studying spends two energy and earns two points, or three near a completed workshop. A character may register one invention.
+Pick a unique title before running. Include `rest`, `study`, `research` and `patent` in your permissions. Studying spends two energy and earns two points, or three near a completed workshop. The workshop bonus applies within six tiles. Naming a previously unnamed ruin grants two research points. Registering one invention costs two points after all four technologies are unlocked. Each character can register once.
+
+| Technology | Cost | Prerequisite | Effect |
+| --- | ---: | --- | --- |
+| glass | 2 | None | Place glass in a layer. |
+| power | 2 | None | Generate one extra energy unit per active generation cycle. |
+| circuit | 3 | power | Increase the survey radius from two zones to four. |
+| lift | 4 | glass and circuit | Install an elevator for six wood and six stone. |
 
 ## 8. Construct a furnished layer
 
