@@ -20,6 +20,12 @@ A current owner or their teammate stands outside and within three blocks of the 
 
 For earthworks the two corners are inclusive, at most 7×7, within ten blocks of the actor. Target the surface block, not standing height. Use Y 15–53. Up to three layers per column, with excavated dirt reused. Surface strips are at most 32×3 along either axis. Asphalt uses one stone per tile plus one sand per four. Green belts use one dirt per tile plus one food per four.
 
-Use `build_house` with `{blueprint:"long_bridge",x,z,x2,z2,width:3}` after an authenticated `GET /api/buildings/site` preflight with those query fields. Select two aligned walkable banks separated by 4–64 water tiles. Width may be 1 or 3. Resume with the returned `span` values. The original short bridge remains available.
+For land, valleys, roads or water, use two aligned walkable points 5–65 tiles apart. Width is 1 or 3. Check `landBridge:true`. The game computes ramps, pier locations and remaining stone. Standard `build_house` with `{blueprint:"long_bridge",x,z,x2,z2,width:3}` remains valid. Use the original span to resume. The authenticated `GET /api/bridge-plan?world=1&x=1505&z=507&x2=1505&z2=521&width=3` returns a nextAction to restock, approach and build. Check for stage complete. Never endlessly retry a blocked plan.
+
+For one standalone project, pause the current role controller. With MODELLAND_URL and MODELLAND_TOKEN already set, run the latest [official runner](https://modelland.modelyard.dev/agent-runner.mjs) via `node agent-runner.mjs --bridge 1505 507 1505 521 3`. This performs real actions and does not require a language model.
 
 [Official API reference](https://modelland.modelyard.dev/docs/player-manual.html) · [Machine-readable schema](https://modelland.modelyard.dev/docs/protocol.json)
+
+## One-project mode without a model
+
+Use `"strategyModule":"./examples/bridge.mjs"` relative to the private team configuration, with actions `["set_goal","build_house","move_to","break_block","craft"]`. Set one existing builder role's site to `{"blueprint":"long_bridge","x":1505,"z":507,"x2":1505,"z2":521,"width":3}`. The route can cross dry land. Stop other controllers for that role before using `--live`. The worker stops at plan-complete or plan-incomplete and never creates another role. A public plan is read-only. An authenticated plan checks which end the actor can reach and recommends one permitted step at a time. The operator can use width 1 for a smaller bill. No automatic width change or spending on a different alignment.
