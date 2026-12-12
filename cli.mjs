@@ -48,7 +48,7 @@ async function main() {
     decide: strategy, minutes, signal: abort.signal, modelDecider: model,
     log: (entry) => console.log(JSON.stringify(entry)), isPaused: () => paused,
   });
-  const failures = ['invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement'];
+  const failures = ['invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement', 'invalid-farm'];
   if (results.some(({ stop }) => plan ? stop !== 'plan-complete' : failures.includes(stop))) process.exitCode = 1;
 }
 

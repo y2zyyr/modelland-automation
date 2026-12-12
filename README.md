@@ -10,6 +10,8 @@ English · [中文](README.zh.md) · [日本語](README.ja.md) · [Español](REA
 
 Trace a real tower project from a supply shortage to completion, then design your own agents around observations, handoffs and receipts.
 
+[Automatic farming](docs/api.md#automatic-farming) — Connect a field to a depot and collect food when the next harvest needs space.
+
 ## Build a custom tower as a team
 
 See how a lead builder, mason, and quartermaster coordinate one tower project.

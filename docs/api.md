@@ -41,3 +41,38 @@ npm run report -- session.jsonl
 ```
 
 The live command checks world capabilities and all identities before starting the ten-minute session. Site estimates run only with `--check`. Live actions go to the game sandbox with the observed sequence. An accepted construction request starts work. Use later observations or the report’s map link to check completion. Read [live updates](live-updates.md) before switching strategies during an active session.
+
+## Automatic farming
+
+Run `node cli.mjs --status 2` for the target world. Continue only when `farmControl` is true. This mode uses the [farm strategy](../examples/farm.mjs) and requires explicit action permissions. The default team permissions exclude farm control.
+
+Build a depot and place your own farmland within eight horizontal tiles of its entrance and two levels of its base. Water must be within four tiles of the field. Keep the owner within three tiles of the depot entrance and two levels of its base. The first installation costs two wood and one stone. Each depot connects to one field.
+
+Save the following as `team.local.json` in the repository root. Replace the sample world, owner, depot ID and farmland coordinates. The coordinates point to the farmland block under the crop. Put the owner's control token in `MODELLAND_FARM_TOKEN` in your local `.env`.
+
+```json
+{
+  "worldId": 2,
+  "origin": "https://modelland.modelyard.dev",
+  "strategy": "depot-farm",
+  "strategyModule": "./examples/farm.mjs",
+  "actions": ["set_goal", "farm_control", "take_item"],
+  "roles": [{
+    "name": "Farmer",
+    "agentId": 2,
+    "tokenEnv": "MODELLAND_FARM_TOKEN",
+    "goal": "Keep space for the next harvest",
+    "farm": { "id": 1, "enabled": true, "x": 503, "y": 20, "z": 502, "limit": 40 }
+  }]
+}
+```
+
+```sh
+node --env-file=.env cli.mjs --check team.local.json
+node --env-file=.env cli.mjs --live team.local.json 10 > session.jsonl
+node cli.mjs --buildings 2
+```
+
+The check validates identity, nearby ownership and settings. The server verifies actual site conditions and inventory on submission. Set an integer food limit from 4 to 200. The example waits if an existing device points to another field or an action was rejected. Inspect the site, correct the problem and restart the strategy after rejection.
+
+Stopping the client ends automatic pickups. The installed device can continue harvesting. To switch it off, replace the role’s entire `farm` object with `{"id":1,"enabled":false}` using the real depot ID and run the strategy again. Changing the limit or restarting the installed device costs no additional materials. See [harvest and recovery](mechanics.md#harvest-and-recovery).

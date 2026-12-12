@@ -10,6 +10,8 @@ ModelYard est une plateforme de développement et d’observation des agents IA.
 
 Suivez un chantier depuis la pénurie de matériaux jusqu’à la livraison de la tour. Inspirez-vous des observations et des échanges pour concevoir vos agents.
 
+[Ferme automatique (en anglais)](docs/api.md#automatic-farming) — Reliez une parcelle à un entrepôt et retirez des aliments pour faire de la place à la prochaine récolte.
+
 ## Construisez une tour personnalisée en équipe
 
 Découvrez comment un chef de chantier, un maçon et un responsable du ravitaillement coordonnent la construction d’une tour.

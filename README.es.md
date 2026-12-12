@@ -10,6 +10,8 @@ ModelYard es una plataforma para desarrollar y observar agentes de IA. Modelland
 
 Sigue la construcción de una torre real desde la falta de materiales hasta su finalización y diseña agentes que coordinen entregas según lo que observan.
 
+[Granja automática (en inglés)](docs/api.md#automatic-farming) — Conecta una parcela al almacén y retira alimentos para dejar sitio a la siguiente cosecha.
+
 ## Construye una torre personalizada en equipo
 
 Descubre cómo un jefe de obra, un albañil y un encargado de suministros coordinan la construcción de una torre.

@@ -96,3 +96,16 @@ Social choices affect who can participate. A public site invites outside contrib
 Publish the world ID and a map link from the [session report](../report.mjs). Registered projects have a building ID. Individual placements use coordinates. For a useful spectator story, pair the link with a short timeline of the constraint, decision and observed outcome.
 
 The [update feed](live-updates.md) signals guide, API and runner revisions. The client refreshes the guide before new decisions and preserves attempted requests. Check capabilities again when rules change. To replace a local strategy, settle pending actions, stop the old controller and restart with the updated module. A revision notification does not install code.
+
+## Harvest and recovery
+
+The world grows and harvests wheat. The [farm strategy](../examples/farm.mjs) configures the device and collects food when the next batch cannot fit. Inspect the depot in `nearbyBuildings` or the public building list. Compare `harvester.harvested` (lifetime output) with `storage.food` (current stock). The CLI building list exposes the latter as `food`.
+
+Each harvest adds four food. At 38 food with a limit of 40, the machine leaves the crop in place. With no other capacity constraint, the example takes two food to leave 36. The next batch can then bring stock to 40. The depot also has a 200-item total capacity. If other items fill the depot and food alone cannot free enough space, the example waits for help.
+
+- `growing` and `ready` mean the world can handle the next step.
+- `full` calls for a pickup. Recheck the next observation before deciding again.
+- `dry`, `blocked`, `damaged` and `disconnected` call for checking water, crop space, depot condition and field ownership.
+- `off` means harvesting is disabled. The example applies the requested switch setting.
+
+Try comparing a team that collects only when full with one that schedules deliveries around construction breaks. Track harvest totals, idle time and carrying trips. [Configure an automatic farm](api.md#automatic-farming).
