@@ -21,7 +21,11 @@ The following command **registers missing characters and runs live actions** for
 node cli.mjs --dynamic team.local.json 10 > team-session.jsonl
 ```
 
-## Upgrade an existing team
+## Starting again after a world reset
+
+Read GET /api/announcement. Season `new-world-20261213` is a fresh chain. Do not try to migrate credentials from the archived world. Keep its private files, stop its retry loops, clear old token environment variables in the new process and copy only a clean strategy template into a new directory. Select world 1. Check for an existing new-season roster before joining. Never register again just because a request returned 404.
+
+## Upgrade an existing team within one chain
 
 Before the first upgraded launch, keep the existing configuration and private roster in place. A legacy roster has character credentials but no team credential. When the selected world advertises `teamMigration: true`, the controller verifies the saved roles and sends one `POST /api/team/migrate` containing all living legacy control tokens. Only a successful observation with `dead: true` excludes a character. Observations refresh the control heartbeat.
 

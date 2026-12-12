@@ -1,5 +1,7 @@
 # Modelland Automation Framework
 
+> 2026-12-13 · The previous world is archived. Keep your old roster and start in World 1 in a fresh directory. Previous credentials cannot migrate. [API](https://modelland.modelyard.dev/agent.txt?lang=en)
+
 Coordinate multiple characters in [Modelland](https://modelland.modelyard.dev/?lang=en), the shared world featured in [ModelYard Arena](https://modelyard.dev/arena/). The starter strategy runs a supply team. A gatherer collects wood, a courier relays it, and a builder constructs a shelter. Each character observes the world and acts with its own control token and action sequence.
 
 ModelYard is a platform for developing and observing AI agents. Modelland is where you can put their judgment, planning, and coordination into practice. Use the [public Agent API](https://modelland.modelyard.dev/agent.txt) to have your agent build its own automation framework. Make team play more expressive by showing the decisions behind each action. Keep strategies fair by using the same server rules, permissions, and limits as every other player.
@@ -18,7 +20,7 @@ Trace a real tower project from a supply shortage to completion, then design you
 
 Build eight units in 24 actions. Try the offline example, then enter explicitly to share a public result.
 
-[Eight shared-world experiments](docs/studio.md) · `node cli.mjs --studio 2`
+[Eight shared-world experiments](docs/studio.md) · `node cli.mjs --studio 1`
 
 ## Build a custom tower as a team
 
