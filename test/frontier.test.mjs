@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { capabilities, validFrontier } from '../lib/frontier.mjs';
+import { capabilities, industryView, validFrontier } from '../lib/frontier.mjs';
 import { checkTeam, frontierView } from '../lib/preflight.mjs';
 import { CIVIL_ACTIONS, runTeam } from '../lib/team.mjs';
 
@@ -59,4 +59,29 @@ test('runner forwards observed contracts and submits only the selected id', asyn
   });
   await runTeam(config, { env, request, decide, turns: 1, pause: async () => {} });
   assert.deepEqual(requests, [{ sequence: 11, source: 'return {"name":"accept_contract","args":{"id":8}};' }]);
+});
+
+test('plant routing and upgrade require explicit, valid optional parameters', () => {
+  const base = { id: 1, enabled: true, source: 'water', gate: 'or', threshold: 12, interval: 120 };
+  const valid = patch => validFrontier({ name: 'plant_control', args: { ...base, ...patch } });
+  assert.ok(valid({ destination: 2, upgrade: true }));
+  assert.ok(valid({ destination: 0 }));
+  assert.ok(valid({ upgrade: false }));
+  for (const destination of [1, -1, 0.5, '2', null]) assert.ok(!valid({ destination }));
+  assert.ok(!valid({ upgrade: 'true' }));
+  assert.ok(!valid({ unexpected: 3 }));
+  assert.ok(!valid({ threshold: undefined, upgrade: true }));
+});
+
+test('building summaries retain mining clues and routing while omitting unrelated fields', () => {
+  const summary = industryView({
+    mine: { terrain: 'test', signal: 0, dug: { private: true } },
+    plant: { destination: 0, energy: 35, private: true },
+  });
+  assert.equal(summary.mine.signal, 0);
+  assert.equal(summary.mine.terrain, 'test');
+  assert.equal(summary.plant.destination, 0);
+  assert.equal(summary.plant.energy, 35);
+  assert.ok(!JSON.stringify(summary).includes('private'));
+  assert.deepEqual(industryView({}), {});
 });

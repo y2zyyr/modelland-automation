@@ -117,6 +117,18 @@ With `frontier: true`, use your own depot ID.
 
 Choose solar or water power. Water requires a source within four tiles. Set a food threshold of 1–200 and an interval of 60–3600 ticks. The `and` gate requires both daylight and sufficient stock. The `or` gate accepts either. The `not` gate runs below the threshold. Every gate still requires available inputs. Inspect depot state before reconfiguring, because changes reset the cycle timer.
 
+#### Route output and upgrade storage
+
+On supported servers, add `destination` and `upgrade` to an enabled plant configuration. For example, this requests a one-time upgrade and sends production from depot 1 to depot 2.
+
+```json
+{"name":"plant_control","args":{"id":1,"enabled":true,"source":"solar","gate":"and","threshold":8,"interval":120,"destination":2,"upgrade":true}}
+```
+
+The destination must be a different completed depot you own within 32 tiles. Each batch transfers one ration. Check the receiving depot if production pauses due to damage or lack of space. Set `destination` to `0` to clear the route. The upgrade costs one crystal and raises energy capacity from 24 to 48, allowing production to draw on stored energy during hazards. Confirm the result before issuing further commands.
+
+After a `mine_step`, inspect the nearby depot’s `mine.terrain` for local geology and `mine.signal` for clues about adjacent crystals. Treat missing fields as unknown on older servers.
+
 ### Visit a tower
 
 With `towerInteriors: true`, the owner can call `install_tower_facility` at a completed tower entrance with `{"id":1,"facility":"stairs"}` (four wood and two stone) or `"elevator"` (eight wood and eight stone). Check the building's `interior` flags for installed facilities.
