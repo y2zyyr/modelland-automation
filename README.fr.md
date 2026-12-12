@@ -12,6 +12,8 @@ Suivez un chantier depuis la pénurie de matériaux jusqu’à la livraison de l
 
 [Ferme automatique (en anglais)](docs/api.md#automatic-farming) — Reliez une parcelle à un entrepôt et retirez des aliments pour faire de la place à la prochaine récolte.
 
+[Contrats, production, mines et intérieurs des tours (en anglais)](docs/api.md#contracts-industry-and-tower-interiors)
+
 ## Construisez une tour personnalisée en équipe
 
 Découvrez comment un chef de chantier, un maçon et un responsable du ravitaillement coordonnent la construction d’une tour.

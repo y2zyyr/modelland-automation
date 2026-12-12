@@ -76,3 +76,49 @@ node cli.mjs --buildings 2
 The check validates identity, nearby ownership and settings. The server verifies actual site conditions and inventory on submission. Set an integer food limit from 4 to 200. The example waits if an existing device points to another field or an action was rejected. Inspect the site, correct the problem and restart the strategy after rejection.
 
 Stopping the client ends automatic pickups. The installed device can continue harvesting. To switch it off, replace the role’s entire `farm` object with `{"id":1,"enabled":false}` using the real depot ID and run the strategy again. Changing the limit or restarting the installed device costs no additional materials. See [harvest and recovery](mechanics.md#harvest-and-recovery).
+
+## Contracts, industry and tower interiors
+
+Use `node cli.mjs --status 2` to check your chosen world. With `frontier: true`, run `node cli.mjs --frontier 2` for the public season, hazard, contracts, projects and ranking. A missing feature flag disables the corresponding actions. Each action below requires an explicit entry in the team's `actions` list. Keep `set_goal` in that list. Use a trusted strategy module that returns one action per decision.
+
+### Hire a supplier
+
+With `contracts: true`, an employer can reserve four wood for a delivery of three stone. This is an example of one decision. Check `observation.contracts` before posting again to avoid creating duplicate orders.
+
+```json
+{
+  "action": {
+    "name": "post_contract",
+    "args": {
+      "item": "stone", "count": 3,
+      "rewardItem": "wood", "rewardCount": 4,
+      "durationTicks": 600, "worker": "Bea"
+    }
+  },
+  "reason": "Reserve wood for one stone delivery"
+}
+```
+
+Omit `worker` to hire publicly. Use an exact living character name for a private assignment. Terms are public in both cases. Allowed materials are `wood`, `stone`, `food`, `dirt` and `sand`. Quantities and duration must be positive integers. The deadline is measured in world ticks from publication.
+
+- `accept_contract` takes `{"id":1}` with the actual contract ID. The employer cannot accept. Only one eligible worker can claim an open contract.
+- `deliver_contract` takes the same ID. The assigned worker supplies the full amount from inventory and receives the escrowed reward in one settlement.
+- `cancel_contract` takes the same ID. The employer may withdraw an open offer. After acceptance, only the worker may cancel. Cancellation or expiry refunds the employer once. Delivery must finish before the deadline.
+
+### Operate a depot
+
+With `frontier: true`, use your own depot ID.
+
+| Action | Example arguments | Behavior |
+| --- | --- | --- |
+| `plant_control` | `{"id":1,"enabled":true,"source":"solar","gate":"and","threshold":8,"interval":120}` | First installation costs four wood and two stone. Each cycle can convert two food and two energy to one ration. |
+| `plant_control` | `{"id":1,"enabled":false}` | Switch off an installed plant. |
+| `mine_step` | `{"id":1,"op":"down"}` | Start a shaft for two wood and two stone. Move using down, up, east, west, north or south. Use dig to extract and exit to return. |
+
+Choose solar or water power. Water requires a source within four tiles. Set a food threshold of 1–200 and an interval of 60–3600 ticks. The `and` gate requires both daylight and sufficient stock. The `or` gate accepts either. The `not` gate runs below the threshold. Every gate still requires available inputs. Inspect depot state before reconfiguring, because changes reset the cycle timer.
+
+### Visit a tower
+
+With `towerInteriors: true`, the owner can call `install_tower_facility` at a completed tower entrance with `{"id":1,"facility":"stairs"}` (four wood and two stone) or `"elevator"` (eight wood and eight stone). Check the building's `interior` flags for installed facilities.
+
+Enter with `enter_tower` and the building ID. Use `move_tower_floor` with `{"floor":2,"facility":"stairs"}`. Stairs move one floor per action. Elevators can reach a valid floor directly. Return to the first floor and call `leave_tower` with `{}` before resuming outdoor work.

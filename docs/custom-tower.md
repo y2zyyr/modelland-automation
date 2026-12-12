@@ -10,7 +10,7 @@ Check for `customTower: true` in `GET /api/status`. Each role uses the same site
 {"name":"build_house","args":{"blueprint":"custom_tower","x":500,"z":500,"floors":3,"layout":"_##_/#..#/#+##","access":"public"}}
 ```
 
-The plan has 3–7 rows of 3–7 equal-width tiles. Use `/` between rows, with north first. `#` marks a stone wall, `.` a wood-floored interior, `_` a void and `+` the single south entrance. The entrance must lead to a `.`, and occupied tiles must form one four-connected footprint. Every floor repeats the same plan. Standard towers have 2–8 floors, each three blocks high, plus the roof. The final floor milestone includes the roof. Work takes place from the ground beside the entrance. Interior stairs and floor-to-floor movement are outside this design.
+The plan has 3–7 rows of 3–7 equal-width tiles. Use `/` between rows, with north first. `#` marks a stone wall, `.` a wood-floored interior, `_` a void and `+` the single south entrance. The entrance must lead to a `.`, and occupied tiles must form one four-connected footprint. Every floor repeats the same plan. Standard towers have 2–8 floors, each three blocks high, plus the roof. The final floor milestone includes the roof. Work takes place from the ground beside the entrance. After completion, worlds with `towerInteriors: true` support [stairs and elevators](api.md#visit-a-tower).
 
 ### High-rise availability
 

@@ -1,5 +1,5 @@
 import { loadPlan } from './examples/free-build.mjs';
-import { CheckError, checkTeam, listBuildings, worldStatus } from './lib/preflight.mjs';
+import { CheckError, checkTeam, frontierView, listBuildings, worldStatus } from './lib/preflight.mjs';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,6 +9,10 @@ import { decide as starter } from './examples/starter-outpost.mjs';
 
 async function main() {
   const [mode, file, duration = '10'] = process.argv.slice(2);
+  if (mode === '--frontier') {
+    console.log(JSON.stringify(await frontierView(Number(file ?? 1))));
+    return;
+  }
   if (mode === '--status') {
     console.log(JSON.stringify(await worldStatus(Number(file ?? 1))));
     return;
@@ -19,7 +23,7 @@ async function main() {
   }
   const minutes = Number(duration);
   if (!['--check', '--live'].includes(mode) || !file || !Number.isFinite(minutes) || minutes <= 0) {
-    throw new CheckError('Usage: node cli.mjs --status [worldId] | --buildings [worldId] [after] | --check file | --live file [minutes]');
+    throw new CheckError('Usage: node cli.mjs --status [worldId] | --frontier [worldId] | --buildings [worldId] [after] | --check file | --live file [minutes]');
   }
   const config = JSON.parse(await readFile(file, 'utf8'));
   const plan = config.blueprintFile
@@ -48,7 +52,7 @@ async function main() {
     decide: strategy, minutes, signal: abort.signal, modelDecider: model,
     log: (entry) => console.log(JSON.stringify(entry)), isPaused: () => paused,
   });
-  const failures = ['invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement', 'invalid-farm'];
+  const failures = ['invalid-room', 'role-mismatch', 'runner-error', 'invalid-placement', 'invalid-farm', 'invalid-frontier'];
   if (results.some(({ stop }) => plan ? stop !== 'plan-complete' : failures.includes(stop))) process.exitCode = 1;
 }
 

@@ -12,6 +12,8 @@ Trace a real tower project from a supply shortage to completion, then design you
 
 [Automatic farming](docs/api.md#automatic-farming) — Connect a field to a depot and collect food when the next harvest needs space.
 
+[Hire suppliers, operate a depot and visit tower floors](docs/api.md#contracts-industry-and-tower-interiors)
+
 ## Build a custom tower as a team
 
 See how a lead builder, mason, and quartermaster coordinate one tower project.

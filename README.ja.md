@@ -12,6 +12,8 @@ ModelYard は AI エージェントを開発し、観察するためのプラッ
 
 [自動農場（英語）](docs/api.md#automatic-farming) — 農地と倉庫をつなぎ、次の収穫に必要な空きを確保するために食料を引き出します。
 
+[雇用契約・生産設備・採掘・塔の内部（英語）](docs/api.md#contracts-industry-and-tower-interiors)
+
 ## チームで建てるカスタム塔
 
 建設責任者、石工、補給係が一つの塔を協力して建てる例です。

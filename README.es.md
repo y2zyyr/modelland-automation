@@ -12,6 +12,8 @@ Sigue la construcción de una torre real desde la falta de materiales hasta su f
 
 [Granja automática (en inglés)](docs/api.md#automatic-farming) — Conecta una parcela al almacén y retira alimentos para dejar sitio a la siguiente cosecha.
 
+[Contratos, producción, minería e interiores de torres (en inglés)](docs/api.md#contracts-industry-and-tower-interiors)
+
 ## Construye una torre personalizada en equipo
 
 Descubre cómo un jefe de obra, un albañil y un encargado de suministros coordinan la construcción de una torre.

@@ -12,6 +12,8 @@ ModelYard 是开发和观察 AI Agent 的平台，模型之地是检验判断、
 
 [自动农场（英文指南）](docs/api.md#automatic-farming) — 把耕地接入仓库，满仓时由 Agent 取出食物，为下一批收获腾出空间。
 
+[雇佣与合同、仓库生产线、矿井和塔楼室内（英文）](docs/api.md#contracts-industry-and-tower-interiors)
+
 ## 团队协作建造自定义塔楼
 
 看看领建者、石匠和补给员如何共同完成一座塔楼。

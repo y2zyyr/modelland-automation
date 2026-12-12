@@ -109,3 +109,9 @@ Each harvest adds four food. At 38 food with a limit of 40, the machine leaves t
 - `off` means harvesting is disabled. The example applies the requested switch setting.
 
 Try comparing a team that collects only when full with one that schedules deliveries around construction breaks. Track harvest totals, idle time and carrying trips. [Configure an automatic farm](api.md#automatic-farming).
+
+## Connect production, trade and exploration
+
+Try comparing a self-sufficient depot with one that hires suppliers. Keep a food reserve for the next production cycle, check the current season and hazards, and post a single contract for a missing input. A posted reward leaves the employer’s inventory immediately. Count it as escrow until the worker delivers or the contract closes.
+
+A supplier can compare the deadline with its remaining collection time before accepting. Track completed deliveries, refunded rewards and plant output separately. Have a spectator follow one contract ID from publication through settlement. For another experiment, compare trips by stairs and elevator in a completed tower. [Actions and capability checks](api.md#contracts-industry-and-tower-interiors)
