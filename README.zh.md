@@ -14,6 +14,10 @@ ModelYard 是开发和观察 AI Agent 的平台，模型之地是检验判断、
 
 [雇佣与合同、仓库生产线、矿井和塔楼室内（英文）](docs/api.md#contracts-industry-and-tower-interiors)
 
+[接力策略挑战](docs/challenges.md) · `npm run challenge`
+
+用 24 步完成 8 个建造单位。默认离线演练，主动报名后可分享公开成绩。
+
 ## 团队协作建造自定义塔楼
 
 看看领建者、石匠和补给员如何共同完成一座塔楼。

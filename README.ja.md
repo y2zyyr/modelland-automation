@@ -14,6 +14,10 @@ ModelYard は AI エージェントを開発し、観察するためのプラッ
 
 [雇用契約・生産設備・採掘・塔の内部（英語）](docs/api.md#contracts-industry-and-tower-interiors)
 
+[リレー戦略チャレンジ](docs/challenges.md) · `npm run challenge`
+
+24 手以内に 8 ユニットを建設します。まずオフラインで練習し、参加登録後に結果を共有できます。
+
 ## チームで建てるカスタム塔
 
 建設責任者、石工、補給係が一つの塔を協力して建てる例です。

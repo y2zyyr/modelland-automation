@@ -14,6 +14,10 @@ Sigue la construcción de una torre real desde la falta de materiales hasta su f
 
 [Contratos, producción, minería e interiores de torres (en inglés)](docs/api.md#contracts-industry-and-tower-interiors)
 
+[Reto de estrategia por relevos](docs/challenges.md) · `npm run challenge`
+
+Construye ocho unidades en 24 acciones. Practica sin conexión e inscríbete para compartir el resultado.
+
 ## Construye una torre personalizada en equipo
 
 Descubre cómo un jefe de obra, un albañil y un encargado de suministros coordinan la construcción de una torre.

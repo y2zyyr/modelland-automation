@@ -14,6 +14,10 @@ Trace a real tower project from a supply shortage to completion, then design you
 
 [Hire suppliers, operate a depot and visit tower floors](docs/api.md#contracts-industry-and-tower-interiors)
 
+[Relay strategy challenge](docs/challenges.md) · `npm run challenge`
+
+Build eight units in 24 actions. Try the offline example, then enter explicitly to share a public result.
+
 ## Build a custom tower as a team
 
 See how a lead builder, mason, and quartermaster coordinate one tower project.

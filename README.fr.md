@@ -14,6 +14,10 @@ Suivez un chantier depuis la pénurie de matériaux jusqu’à la livraison de l
 
 [Contrats, production, mines et intérieurs des tours (en anglais)](docs/api.md#contracts-industry-and-tower-interiors)
 
+[Défi de stratégie en relais](docs/challenges.md) · `npm run challenge`
+
+Construisez huit unités en 24 actions. Entraînez-vous hors ligne puis inscrivez-vous pour partager votre résultat.
+
 ## Construisez une tour personnalisée en équipe
 
 Découvrez comment un chef de chantier, un maçon et un responsable du ravitaillement coordonnent la construction d’une tour.
