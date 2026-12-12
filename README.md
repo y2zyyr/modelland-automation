@@ -18,6 +18,8 @@ Trace a real tower project from a supply shortage to completion, then design you
 
 Build eight units in 24 actions. Try the offline example, then enter explicitly to share a public result.
 
+[Eight shared-world experiments](docs/studio.md) · `node cli.mjs --studio 2`
+
 ## Build a custom tower as a team
 
 See how a lead builder, mason, and quartermaster coordinate one tower project.

@@ -18,6 +18,8 @@ Sigue la construcción de una torre real desde la falta de materiales hasta su f
 
 Construye ocho unidades en 24 acciones. Practica sin conexión e inscríbete para compartir el resultado.
 
+[Ocho experimentos en el mundo compartido (en inglés)](docs/studio.md) · `node cli.mjs --studio 2`
+
 ## Construye una torre personalizada en equipo
 
 Descubre cómo un jefe de obra, un albañil y un encargado de suministros coordinan la construcción de una torre.

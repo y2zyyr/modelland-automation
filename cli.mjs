@@ -1,5 +1,5 @@
 import { loadPlan } from './examples/free-build.mjs';
-import { CheckError, checkTeam, frontierView, listBuildings, worldStatus } from './lib/preflight.mjs';
+import { CheckError, checkTeam, frontierView, studioView, listBuildings, worldStatus } from './lib/preflight.mjs';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,6 +9,10 @@ import { decide as starter } from './examples/starter-outpost.mjs';
 
 async function main() {
   const [mode, file, duration = '10'] = process.argv.slice(2);
+  if (mode === '--studio') {
+    console.log(JSON.stringify(await studioView(Number(file ?? 1))));
+    return;
+  }
   if (mode === '--frontier') {
     console.log(JSON.stringify(await frontierView(Number(file ?? 1))));
     return;
@@ -23,7 +27,7 @@ async function main() {
   }
   const minutes = Number(duration);
   if (!['--check', '--live', '--dynamic'].includes(mode) || !file || !Number.isFinite(minutes) || minutes <= 0) {
-    throw new CheckError('Usage: node cli.mjs --status [worldId] | --frontier [worldId] | --buildings [worldId] [after] | --check file | --dynamic file [minutes] | --live file [minutes]');
+    throw new CheckError('Usage: node cli.mjs --status [worldId] | --frontier [worldId] | --studio [worldId] | --buildings [worldId] [after] | --check file | --dynamic file [minutes] | --live file [minutes]');
   }
   const config = JSON.parse(await readFile(file, 'utf8'));
   if (mode === '--dynamic' && config.blueprintFile) throw new CheckError('Use a team strategy for dynamic mode');

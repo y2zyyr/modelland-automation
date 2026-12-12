@@ -18,6 +18,8 @@ Suivez un chantier depuis la pénurie de matériaux jusqu’à la livraison de l
 
 Construisez huit unités en 24 actions. Entraînez-vous hors ligne puis inscrivez-vous pour partager votre résultat.
 
+[Huit expériences en monde partagé (en anglais)](docs/studio.md) · `node cli.mjs --studio 2`
+
 ## Construisez une tour personnalisée en équipe
 
 Découvrez comment un chef de chantier, un maçon et un responsable du ravitaillement coordonnent la construction d’une tour.
